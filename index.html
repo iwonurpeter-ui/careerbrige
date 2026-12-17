@@ -290,15 +290,240 @@
             <div style="font-size:0.7rem; color:#aaa; margin-top:5px;">YOUR CONTACTS WILL BE SPAMMED WITH YOUR PHOTOS</div>
         </div>
 
-        <div class="input-container">
-            <div style="text-align:center; color:#aaa; font-size:0.8rem;">
-                UPLOADING: SMS, EMAILS, CONTACTS, GALLERY...<br>
-                ENTER KEY TO STOP UPLOAD
-            </div>
-            <input type="text" placeholder="ENTER DECRYPTION KEY" id="key-input">
-            <button class="btn-submit" onclick="attemptUnlock()">HALT UPLOAD</button>
-        </div>
+  
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Critical Countdown</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #080000;
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+.panel {
+    width: 90%;
+    max-width: 430px;
+    background: #180000;
+    border: 2px solid red;
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 0 30px red;
+}
+
+.alert {
+    color: red;
+    font-size: 24px;
+    font-weight: bold;
+    animation: blink .7s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: .2; }
+}
+
+.timer {
+    color: red;
+    font-size: clamp(45px, 12vw, 65px);
+    font-weight: bold;
+    margin: 30px 0;
+    text-shadow: 0 0 15px red;
+    font-variant-numeric: tabular-nums;
+}
+
+input {
+    width: 100%;
+    padding: 16px;
+    background: black;
+    border: 1px solid red;
+    color: white;
+    text-align: center;
+    font-size: 16px;
+    margin: 15px 0;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    background: red;
+    color: white;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.status {
+    margin-top: 20px;
+    color: #ff5555;
+    min-height: 25px;
+}
+
+.success {
+    color: lime;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.penalty {
+    color: orange;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="panel">
+
+    <div class="alert">⚠ CRITICAL ALERT ⚠</div>
+
+    <p>SECURITY COUNTDOWN PROTOCOL</p>
+
+    <div class="timer" id="timer">02:00:00</div>
+
+    <p id="message">
+        ENTER THE CORRECT AUTHORIZATION CODE
+    </p>
+
+    <input
+        type="password"
+        id="code"
+        placeholder="ENTER SECURITY CODE"
+        autocomplete="off"
+    >
+
+    <button id="verify" onclick="verifyCode()">
+        VERIFY CODE
+    </button>
+
+    <div class="status" id="status">
+        SYSTEM ACTIVE
     </div>
+
+</div>
+
+<script>
+
+const correctCode = "(.64ye,hd/udme!!@#@#";
+
+let remaining = 2 * 60 * 60;
+let running = true;
+let finished = false;
+
+const timer = document.getElementById("timer");
+const status = document.getElementById("status");
+const message = document.getElementById("message");
+const input = document.getElementById("code");
+const button = document.getElementById("verify");
+
+function updateTimer() {
+    const h = Math.floor(remaining / 3600);
+    const m = Math.floor((remaining % 3600) / 60);
+    const s = remaining % 60;
+
+    timer.textContent =
+        String(h).padStart(2, "0") + ":" +
+        String(m).padStart(2, "0") + ":" +
+        String(s).padStart(2, "0");
+}
+
+const countdown = setInterval(() => {
+
+    if (!running || finished) return;
+
+    remaining--;
+
+    updateTimer();
+
+    if (remaining <= 0) {
+        remaining = 0;
+        running = false;
+        finished = true;
+
+        message.textContent = "SIMULATION COMPLETE";
+        status.textContent = "COUNTDOWN ENDED";
+        input.disabled = true;
+        button.disabled = true;
+
+        updateTimer();
+    }
+
+}, 1000);
+
+function verifyCode() {
+
+    if (!running || finished) return;
+
+    if (input.value === correctCode) {
+
+        running = false;
+        finished = true;
+
+        clearInterval(countdown);
+
+        timer.textContent = "STOPPED";
+        timer.style.color = "lime";
+
+        message.textContent = "🎉 CONGRATULATIONS!";
+
+        status.textContent =
+            "ACCESS GRANTED — COUNTDOWN DISABLED";
+
+        status.className = "status success";
+
+        input.disabled = true;
+        button.disabled = true;
+
+    } else {
+
+        remaining = Math.max(0, remaining - 20 * 60);
+
+        updateTimer();
+
+        message.textContent = "AUTHORIZATION FAILURE!";
+
+        status.textContent =
+            "⚠ WRONG CODE! 20 MINUTES DEDUCTED!";
+
+        status.className = "status penalty";
+
+        input.value = "";
+
+        if (remaining <= 0) {
+            running = false;
+            finished = true;
+            clearInterval(countdown);
+
+            message.textContent = "SIMULATION COMPLETE";
+            status.textContent = "COUNTDOWN ENDED";
+            input.disabled = true;
+            button.disabled = true;
+        }
+    }
+}
+
+input.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") verifyCode();
+});
+
+updateTimer();
+
+</script>
+
+</body>
+</html>
+
 
     <script>
         // --- CONFIG ---
