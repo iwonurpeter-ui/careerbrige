@@ -2,91 +2,264 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HACKED</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SYSTEM COMPROMISED</title>
     <style>
+        :root {
+            --blood-red: #ff0000;
+            --dark-bg: #0a0a0a;
+            --terminal-green: #00ff41;
+            --alert-yellow: #ffcc00;
+            --bar-red: #8b0000;
+        }
+
         body {
             margin: 0;
             padding: 0;
-            background: #000;
-            color: #0f0;
-            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--dark-bg);
+            color: white;
+            font-family: 'Courier New', monospace;
             overflow: hidden;
             height: 100vh;
             display: flex;
-            justify-content: center;
-            align-items: center;
+            flex-direction: column;
         }
 
-        /* The Matrix Rain Background */
-        .matrix-bg {
-            position: absolute;
+        /* FAKE BROWSER URL BAR */
+        .url-bar {
+            background: #222;
+            color: #aaa;
+            padding: 10px;
+            font-size: 0.8rem;
+            border-bottom: 2px solid var(--blood-red);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .lock-icon {
+            color: var(--blood-red);
+        }
+
+        .url-text {
+            color: var(--blood-red);
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* LOADING SCREEN */
+        #loading-screen {
+            position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            z-index: 0;
-            opacity: 0.3;
-            pointer-events: none;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
         }
 
-        .column {
-            position: absolute;
-            top: -100%;
-            font-size: 14px;
-            line-height: 1.2;
-            animation: fall linear infinite;
-            text-shadow: 0 0 5px #0f0;
-        }
-
-        @keyframes fall {
-            0% { transform: translateY(-100%); }
-            100% { transform: translateY(100vh); }
-        }
-
-        /* Terminal Container */
-        .terminal {
-            position: relative;
-            z-index: 1;
-            background: rgba(0, 0, 0, 0.85);
-            border: 1px solid #0f0;
-            box-shadow: 0 0 20px #0f0;
-            padding: 40px;
-            max-width: 600px;
-            text-align: center;
-        }
-
-        h1 {
-            font-size: 3rem;
+        .loader-text {
             margin-bottom: 20px;
-            text-transform: uppercase;
-            letter-spacing: 5px;
-            animation: glitch 2s infinite;
-        }
-
-        p {
             font-size: 1.2rem;
-            margin-bottom: 20px;
-        }
-
-        .blink {
             animation: blinker 1s linear infinite;
         }
 
-        @keyframes blinker {
-            50% { opacity: 0; }
+        @keyframes blinker { 50% { opacity: 0; } }
+
+        .progress-container {
+            width: 80%;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #555;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--blood-red);
+            transition: width 0.2s;
+        }
+
+        /* PERMISSION POPUP */
+        .perm-popup {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #1a1a1a;
+            border: 2px solid var(--blood-red);
+            padding: 20px;
+            width: 80%;
+            max-width: 300px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(255,0,0,0.5);
+            z-index: 9998;
+            display: none;
+        }
+
+        .perm-btn {
+            margin-top: 15px;
+            background: var(--blood-red);
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* MAIN INTERFACE */
+        #main-interface {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 15px;
+            box-sizing: border-box;
+            position: relative;
+            background: radial-gradient(circle at center, #1a0000 0%, #000 100%);
+        }
+
+        /* STATUS INDICATORS */
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 0.8rem;
+        }
+
+        .status-item {
+            background: rgba(255,0,0,0.1);
+            border: 1px solid var(--blood-red);
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--blood-red);
+            border-radius: 50%;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        /* UPLOAD FEED */
+        .upload-feed {
+            height: 80px;
+            background: #000;
+            border: 1px solid #333;
+            padding: 10px;
+            overflow: hidden;
+            font-size: 0.7rem;
+            color: var(--terminal-green);
+            margin-bottom: 15px;
+            font-family: monospace;
+        }
+
+        /* COUNTDOWN */
+        .countdown-container {
+            text-align: center;
+            margin: 10px 0;
+            border: 1px solid var(--blood-red);
+            padding: 10px;
+            background: rgba(0,0,0,0.8);
+        }
+
+        .timer {
+            font-size: 2rem;
+            color: white;
+            font-weight: bold;
+            text-shadow: 0 0 5px red;
+        }
+
+        /* INPUT BOX */
+        .input-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        input[type="text"] {
+            background: #111;
+            border: 1px solid #555;
+            color: var(--blood-red);
+            padding: 15px;
+            font-family: monospace;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--blood-red);
+            box-shadow: 0 0 10px var(--blood-red);
+        }
+
+        .btn-submit {
+            background: var(--blood-red);
+            color: black;
+            border: none;
+            padding: 15px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        /* WARNING OVERLAY */
+        #warning-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 200;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .warning-icon {
+            font-size: 4rem;
+            color: var(--blood-red);
+            margin-bottom: 20px;
+        }
+
+        .glitch-effect {
+            animation: glitch 0.2s infinite;
         }
 
         @keyframes glitch {
-            0% { transform: translate(0); }
-            20% { transform: translate(-2px, 2px); }
-            40% { transform: translate(-2px, -2px); }
-            60% { transform: translate(2px, 2px); }
-            80% { transform: translate(2px, -2px); }
-            100% { transform: translate(0); }
+            0% { transform: translate(0) }
+            20% { transform: translate(-5px, 5px) }
+            40% { transform: translate(-5px, -5px) }
+            60% { transform: translate(5px, 5px) }
+            80% { transform: translate(5px, -5px) }
+            100% { transform: translate(0) }
         }
 
-        /* Scanline Overlay */
+        /* SCANLINES */
         .scanlines {
             position: fixed;
             top: 0;
@@ -95,65 +268,206 @@
             height: 100%;
             background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
             background-size: 100% 4px;
-            z-index: 2;
+            z-index: 50;
             pointer-events: none;
         }
     </style>
 </head>
 <body>
 
-    <!-- Background Rain -->
-    <div class="matrix-bg" id="rain"></div>
-    
-    <!-- CRT Effect -->
-    <div class="scanlines"></div>
+    <!-- FAKE URL BAR -->
+    <div class="url-bar">
+        <span class="lock-icon">🔒</span>
+        <span class="url-text">https://secure-system-update.com/hacked_v2.exe</span>
+    </div>
 
-    <!-- Main Content -->
-    <div class="terminal">
-        <h1>SYSTEM COMPROMISED</h1>
-        <p id="typewriter"></p><span class="blink">_</span>
-        <br>
-        <small>IP: <span id="ip">LOADING...</span></small>
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen">
+        <div class="loader-text">DO NOT CLOSE TAB<br>VERIFYING DEVICE...</div>
+        <div class="progress-container">
+            <div class="progress-bar" id="prog-bar"></div>
+        </div>
+    </div>
+
+    <!-- PERMISSION POPUP -->
+    <div class="perm-popup" id="perm-popup">
+        <p style="margin-bottom:10px;">Allow <strong>CAMERA & LOCATION</strong> access?</p>
+        <button class="perm-btn" onclick="grantAccess()">ALLOW</button>
+    </div>
+
+    <!-- WARNING OVERLAY -->
+    <div id="warning-overlay">
+        <div class="warning-icon">⚠️</div>
+        <h2 style="color:red; margin-bottom:10px;">INVALID KEY</h2>
+        <p style="font-size:0.9rem;">UPLOAD SPEED INCREASED.<br>TIME ADDED: +20 MINUTES</p>
+    </div>
+
+    <!-- MAIN INTERFACE -->
+    <div id="main-interface">
+        <div class="scanlines"></div>
+
+        <h1 style="text-align:center; color:var(--blood-red); text-shadow:0 0 10px red; margin-bottom:10px;">DEVICE ACCESS GRANTED</h1>
+
+        <!-- Status Grid -->
+        <div class="status-grid">
+            <div class="status-item"><div class="dot"></div> CAM: ACTIVE</div>
+            <div class="status-item"><div class="dot"></div> MIC: RECORDING</div>
+            <div class="status-item"><div class="dot"></div> GPS: TRACKING</div>
+            <div class="status-item"><div class="dot"></div> FILES: SCANNED</div>
+        </div>
+
+        <div class="upload-feed" id="feed">
+            <!-- Logs go here -->
+        </div>
+
+        <div class="countdown-container">
+            <div class="label" style="color:red; font-size:0.8rem; text-transform:uppercase; margin-bottom:5px;">DATA LEAK IN:</div>
+            <div class="timer" id="timer">03:00:00</div>
+        </div>
+
+        <div class="input-container">
+            <div style="text-align:center; color:#aaa; font-size:0.8rem;">
+                ENCRYPTING DATA...<br>
+                ENTER KEY TO HALT UPLOAD
+            </div>
+            <input type="text" placeholder="ENTER DECRYPTION KEY" id="key-input">
+            <button class="btn-submit" onclick="attemptUnlock()">HALT UPLOAD</button>
+        </div>
     </div>
 
     <script>
-        // Generate Matrix Rain Columns
-        const rainContainer = document.getElementById('rain');
-        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$#@%&*";
+        // --- CONFIGURATION ---
+        const correctKey = "187273edbdgeye.";
+        const feedMessages = [
+            "Uploading Contacts.db...",
+            "Downloading WhatsApp Messages...",
+            "Accessing Camera Roll...",
+            "Recording Audio Stream...",
+            "Fetching GPS Location...",
+            "Copying Email History...",
+            "Scanning Bank Apps...",
+            "Encrypting Gallery...",
+            "Uploading Call Logs...",
+            "Injecting Malware Payload..."
+        ];
+
+        // --- ELEMENTS ---
+        const loadingScreen = document.getElementById('loading-screen');
+        const progBar = document.getElementById('prog-bar');
+        const permPopup = document.getElementById('perm-popup');
+        const mainInterface = document.getElementById('main-interface');
+        const feedEl = document.getElementById('feed');
+        const timerEl = document.getElementById('timer');
+        const warningOverlay = document.getElementById('warning-overlay');
+
+        let baseTime = 3 * 60 * 60; // 3 hours
+        let currentTime = baseTime;
+        let timerInterval;
+
+        // --- SEQUENCE ---
         
-        for(let i = 0; i < 20; i++) {
-            let col = document.createElement('div');
-            col.className = 'column';
-            col.style.left = Math.random() * 100 + '%';
-            col.style.animationDuration = (Math.random() * 3 + 2) + 's';
-            col.style.animationDelay = (Math.random() * 5) + 's';
+        // 1. Loading Progress
+        let progress = 0;
+        const loadInterval = setInterval(() => {
+            progress += Math.random() * 5;
+            if(progress > 100) progress = 100;
+            progBar.style.width = progress + "%";
             
-            let text = "";
-            for(let j=0; j<20; j++) text += chars.charAt(Math.floor(Math.random()*chars.length)) + "<br>";
-            col.innerHTML = text;
-            
-            rainContainer.appendChild(col);
+            if(progress === 100) {
+                clearInterval(loadInterval);
+                setTimeout(showPermissions, 500);
+            }
+        }, 100);
+
+        // 2. Show Permissions Popup
+        function showPermissions() {
+            permPopup.style.display = 'block';
         }
 
-        // Typewriter Effect
-        const textToType = "YOUR DATA HAS BEEN ENCRYPTED. PAY UP OR LOSE IT ALL.";
-        const typeWriterElement = document.getElementById('typewriter');
-        let index = 0;
+        // 3. Grant Access
+        function grantAccess() {
+            permPopup.style.display = 'none';
+            loadingScreen.style.display = 'none';
+            mainInterface.style.display = 'block';
+            
+            startFeed();
+            startTimer();
+            triggerDownload();
+        }
 
-        function type() {
-            if (index < textToType.length) {
-                typeWriterElement.innerHTML += textToType.charAt(index);
-                index++;
-                setTimeout(type, 50);
+        // --- FUNCTIONS ---
+
+        function startFeed() {
+            let i = 0;
+            setInterval(() => {
+                const div = document.createElement('div');
+                div.className = 'log-line';
+                div.innerText = "> " + feedMessages[i % feedMessages.length];
+                feedEl.appendChild(div);
+                if(feedEl.children.length > 6) feedEl.removeChild(feedEl.firstChild);
+                i++;
+            }, 600);
+        }
+
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                currentTime--;
+                if(currentTime <= 0) currentTime = 0;
+                updateTimerDisplay();
+                
+                // Flash every minute
+                if(currentTime % 60 === 0 && currentTime > 0) {
+                    document.body.style.backgroundColor = "#200000";
+                    setTimeout(() => document.body.style.backgroundColor = "#0a0a0a", 200);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            let h = Math.floor(currentTime / 3600);
+            let m = Math.floor((currentTime % 3600) / 60);
+            let s = currentTime % 60;
+            timerEl.innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+        }
+
+        function triggerDownload() {
+            // Create a fake .bat file content
+            const content = "@echo off\necho SYSTEM HACKED > hacked.txt\nexit";
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "system_update.bat";
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+
+        function attemptUnlock() {
+            const input = document.getElementById('key-input').value;
+            
+            if(input === correctKey) {
+                // SUCCESS
+                clearInterval(timerInterval);
+                timerEl.style.color = "#0f0";
+                timerEl.innerText = "PAUSED";
+                alert("KEY ACCEPTED.\nUPLOAD HALTED.");
+            } else {
+                // FAILURE
+                warningOverlay.style.display = 'flex';
+                mainInterface.classList.add('glitch-effect');
+                
+                // Add 20 minutes
+                currentTime += (20 * 60);
+                
+                setTimeout(() => {
+                    warningOverlay.style.display = 'none';
+                    mainInterface.classList.remove('glitch-effect');
+                }, 2000);
             }
         }
-        
-        // Fake IP Generator
-        document.getElementById('ip').innerText = 
-            `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
-
-        // Start typing after load
-        window.onload = type;
     </script>
 </body>
 </html>
