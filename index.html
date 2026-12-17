@@ -2,161 +2,184 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SYSTEM COMPROMISED</title>
     <style>
-        /* RESET & BASE */
+        /* RESET & MOBILE OPTIMIZATION */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            user-select: none; /* Prevents highlighting text */
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
         }
 
         body {
             background-color: #050000;
             color: #ff0000;
             font-family: 'Courier New', Courier, monospace;
-            overflow: hidden;
+            overflow: hidden; /* Locks scroll */
             height: 100vh;
             width: 100vw;
-            position: relative;
+            position: fixed; /* Prevents bounce/scroll */
+            top: 0;
+            left: 0;
+            z-index: 9999;
         }
 
-        /* RED MATRIX RAIN CANVAS */
+        /* RED MATRIX RAIN */
         canvas {
             display: block;
             position: absolute;
             top: 0;
             left: 0;
             z-index: 0;
-            opacity: 0.3; /* Dimmed to make text pop */
+            opacity: 0.4;
         }
 
-        /* CRT SCANLINES OVERLAY */
+        /* CRT SCANLINES */
         .scanlines {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(
-                to bottom,
-                rgba(255,0,0,0),
-                rgba(255,0,0,0) 50%,
-                rgba(0,0,0,0.4) 50%,
-                rgba(0,0,0,0.4)
-            );
-            background-size: 100% 4px;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(255, 0, 0, 0.06));
+            background-size: 100% 2px, 3px 100%;
             z-index: 10;
             pointer-events: none;
         }
 
-        /* MAIN LAYOUT */
+        /* MAIN CONTENT CONTAINER */
         .container {
             position: relative;
             z-index: 5;
             display: flex;
-            flex-direction: row;
+            flex-direction: column;
             height: 100%;
-            padding: 20px;
-            gap: 20px;
+            padding: 15px;
+            justify-content: space-between;
         }
 
-        /* LEFT SIDE: BIG WARNING */
-        .main-alert {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000;
+        /* HEADER */
+        .header {
+            text-align: center;
+            padding-top: 20px;
+            text-shadow: 0 0 10px #ff0000;
         }
 
         h1 {
-            font-size: 5rem;
-            font-weight: bold;
-            animation: glitch 0.5s infinite;
-            border-bottom: 2px solid #ff0000;
-            padding-bottom: 10px;
+            font-size: 2rem;
+            animation: glitch 1s infinite;
+            letter-spacing: 2px;
         }
 
-        p.sub-text {
-            font-size: 1.5rem;
-            margin-top: 20px;
-            color: #fff;
-        }
-
-        /* RIGHT SIDE: INFO BOARD */
-        .info-board {
-            flex: 1;
-            background: rgba(20, 0, 0, 0.9);
-            border: 2px solid #ff0000;
-            padding: 20px;
-            overflow-y: auto;
-            box-shadow: 0 0 15px #ff0000 inset;
-            max-width: 500px;
-        }
-
-        .board-header {
-            font-size: 1.2rem;
-            border-bottom: 1px solid #ff0000;
-            margin-bottom: 15px;
-            padding-bottom: 5px;
-            text-align: center;
-            font-weight: bold;
-        }
-
-        .data-row {
+        /* DATA FEEDS (The "Board") */
+        .feeds {
             display: flex;
-            justify-content: space-between;
-            margin-bottom: 10px;
-            font-size: 0.9rem;
-            border-bottom: 1px dashed #500;
-            padding-bottom: 2px;
+            flex-direction: column;
+            gap: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #ff0000;
+            border-radius: 5px;
         }
 
-        .label { color: #aaa; }
-        .value { color: #ff0000; font-weight: bold; }
+        .feed-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+        }
 
-        .history-list {
-            margin-top: 20px;
-            font-size: 0.75rem;
-            color: #888;
-            height: 150px;
+        .label {
+            color: #fff;
+            font-weight: bold;
+            width: 100px;
+        }
+
+        .status {
+            color: #ff0000;
+            font-weight: bold;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        /* PROGRESS BARS */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: #330000;
+            margin-top: 5px;
+            border-radius: 3px;
             overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #ff0000;
+            width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 5px #ff0000;
+        }
+
+        /* EMAIL SECTION */
+        .email-section {
+            background: rgba(20, 0, 0, 0.8);
+            border: 1px solid #ff0000;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 0.7rem;
+        }
+
+        .email-log {
+            height: 60px;
+            overflow: hidden;
+            color: #aaa;
             white-space: nowrap;
+            overflow: hidden;
+        }
+
+        /* FOOTER / CTA */
+        .footer {
+            text-align: center;
+            padding-bottom: 30px; /* Space for mobile home bar */
         }
 
         .blink {
             animation: blinker 0.5s linear infinite;
             color: red;
-            font-weight: bold;
         }
 
         /* ANIMATIONS */
         @keyframes glitch {
-            0% { transform: translate(0) skew(0deg); }
-            20% { transform: translate(-2px, 2px) skew(5deg); }
-            40% { transform: translate(-2px, -2px) skew(0deg); }
-            60% { transform: translate(2px, 2px) skew(-5deg); }
-            80% { transform: translate(2px, -2px) skew(0deg); }
-            100% { transform: translate(0) skew(0deg); }
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
         }
 
         @keyframes blinker {
             50% { opacity: 0; }
         }
 
-        /* MOBILE ADJUSTMENTS */
-        @media (max-width: 768px) {
-            .container { flex-direction: column; }
-            h1 { font-size: 3rem; }
-            .info-board { max-width: 100%; height: 40%; }
+        /* FULLSCREEN HINT */
+        .fullscreen-hint {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 0.6rem;
+            color: #555;
+            z-index: 20;
         }
     </style>
 </head>
-<body oncontextmenu="return false;"> <!-- Disables Right Click -->
+<body oncontextmenu="return false;">
 
     <!-- Canvas for Red Rain -->
     <canvas id="matrix"></canvas>
@@ -165,71 +188,91 @@
     <div class="scanlines"></div>
 
     <div class="container">
-        <!-- Left Side -->
-        <div class="main-alert">
-            <h1>YOUR FILES ARE GONE</h1>
-            <p class="sub-text">ENCRYPTION KEY: <span style="color:red">8X-992-BETA</span></p>
-            <br>
-            <p class="blink">DATA UPLOADING... 98%</p>
-            <br>
-            <button onclick="alert('TOO LATE. WE ALREADY HAVE IT.')" style="background:black; color:red; border:1px solid red; padding:10px 20px; cursor:pointer; font-family:monospace; font-weight:bold;">
-                PAY TO RECOVER
-            </button>
+        <!-- Header -->
+        <div class="header">
+            <h1>SYSTEM BREACH</h1>
+            <p style="font-size: 0.8rem; color: #fff;">ENCRYPTION IN PROGRESS...</p>
         </div>
 
-        <!-- Right Side: The "Scary" Info Board -->
-        <div class="info-board">
-            <div class="board-header">DEEP SCAN RESULTS</div>
-            
-            <div class="data-row"><span class="label">IP ADDRESS:</span><span class="value" id="ip-val">LOADING...</span></div>
-            <div class="data-row"><span class="label">LOCATION:</span><span class="value" id="loc-val">SCANNING...</span></div>
-            <div class="data-row"><span class="label">CAMERA:</span><span class="value">ACTIVE [REC]</span></div>
-            <div class="data-row"><span class="label">MICROPHONE:</span><span class="value">ACTIVE [LISTENING]</span></div>
-            <div class="data-row"><span class="label">BATTERY:</span><span class="value" id="battery-val">--%</span></div>
-            <div class="data-row"><span class="label">OS DETECTED:</span><span class="value" id="os-val">ANALYZING...</span></div>
-            <div class="data-row"><span class="label">EMAILS STOLEN:</span><span class="value">1,402</span></div>
-            <div class="data-row"><span class="label">PASSWORDS:</span><span class="value">8,291 KEYS</span></div>
+        <!-- Live Feeds -->
+        <div class="feeds">
+            <!-- Camera Feed -->
+            <div class="feed-item">
+                <span class="label">CAMERA</span>
+                <span class="status blink">[REC]</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="cam-bar"></div>
+            </div>
 
-            <div class="board-header" style="margin-top:20px;">BROWSER HISTORY</div>
-            <div class="history-list" id="history-log">
-                <!-- JS will fill this -->
+            <!-- Location -->
+            <div class="feed-item">
+                <span class="label">LOCATION</span>
+                <span class="status" id="loc-status">SCANNING...</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="loc-bar"></div>
+            </div>
+
+            <!-- Health Data -->
+            <div class="feed-item">
+                <span class="label">HEALTH</span>
+                <span class="status" id="health-status">IDLE</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="health-bar"></div>
             </div>
         </div>
+
+        <!-- Email Section -->
+        <div class="email-section">
+            <div style="margin-bottom: 5px; color: #fff;">EMAIL HARVESTING:</div>
+            <div class="email-log" id="email-log">
+                <!-- JS fills this -->
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p class="blink">DATA UPLOADING... 99%</p>
+            <br>
+            <button onclick="alert('PAYMENT REQUIRED TO RECOVER DATA')" style="background:black; color:red; border:1px solid red; padding:10px 20px; font-weight:bold; font-family:monospace;">
+                PAY NOW
+            </button>
+        </div>
+        
+        <div class="fullscreen-hint">TAP SCREEN TO LOCK</div>
     </div>
 
     <script>
-        // --- FULLSCREEN ON CLICK ---
+        // --- FULLSCREEN ON TAP ---
         document.body.addEventListener('click', () => {
             if (!document.fullscreenElement) {
                 document.documentElement.requestFullscreen().catch(err => {});
             }
         });
 
-        // --- MATRIX RAIN (RED VERSION) ---
+        // --- MATRIX RAIN (RED) ---
         const canvas = document.getElementById('matrix');
         const ctx = canvas.getContext('2d');
 
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
 
-        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
-        const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-        const nums = '01';
-        const alphabet = katakana + latin + nums;
-
-        const fontSize = 14;
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*';
+        const fontSize = 10;
         const columns = canvas.width / fontSize;
         const drops = [];
         for(let x = 0; x < columns; x++) drops[x] = 1;
 
         function draw() {
-            ctx.fillStyle = 'rgba(10, 0, 0, 0.1)'; // Dark red trail
+            ctx.fillStyle = 'rgba(10, 0, 0, 0.1)';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#ff0000'; // Bright red text
+            ctx.fillStyle = '#ff0000';
             ctx.font = fontSize + 'px monospace';
 
             for(let i = 0; i < drops.length; i++) {
-                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                const text = chars.charAt(Math.floor(Math.random() * chars.length));
                 ctx.fillText(text, i*fontSize, drops[i]*fontSize);
                 if(drops[i]*fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
                 drops[i]++;
@@ -237,67 +280,60 @@
         }
         setInterval(draw, 30);
 
-        // --- FAKE DATA GENERATORS ---
+        // --- FAKE DATA SIMULATION ---
         
-        // Fake IP
-        document.getElementById('ip-val').innerText = 
-            `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+        // Locations
+        const locations = ["GPS TRIGGERED", "IP LOCATED", "TRIANGULATING...", "NEARBY DEVICES FOUND"];
+        const locBar = document.getElementById('loc-bar');
+        const locStatus = document.getElementById('loc-status');
+        
+        let locProgress = 0;
+        setInterval(() => {
+            locProgress += Math.random() * 5;
+            if(locProgress > 100) locProgress = 0;
+            locBar.style.width = locProgress + "%";
+            locStatus.innerText = locations[Math.floor(Math.random() * locations.length)];
+        }, 500);
 
-        // Fake OS Detection (Basic check)
-        const ua = navigator.userAgent;
-        let os = "UNKNOWN";
-        if(ua.indexOf("Win") !== -1) os = "WINDOWS 10/11";
-        if(ua.indexOf("Mac") !== -1) os = "MAC OS X";
-        if(ua.indexOf("Linux") !== -1) os = "ANDROID / LINUX";
-        if(ua.indexOf("iPhone") !== -1) os = "IOS";
-        document.getElementById('os-val').innerText = os;
+        // Health Data
+        const healthBar = document.getElementById('health-bar');
+        const healthStatus = document.getElementById('health-status');
+        let healthProgress = 0;
+        setInterval(() => {
+            healthProgress += Math.random() * 2;
+            if(healthProgress > 100) healthProgress = 0;
+            healthBar.style.width = healthProgress + "%";
+            healthStatus.innerText = healthProgress > 50 ? "SYNCING..." : "READING...";
+        }, 800);
 
-        // Fake Battery
-        if(navigator.getBattery) {
-            navigator.getBattery().then(battery => {
-                document.getElementById('battery-val').innerText = Math.round(battery.level * 100) + "%";
-            });
-        } else {
-            document.getElementById('battery-val').innerText = "HIGH RISK";
-        }
+        // Camera Feed
+        const camBar = document.getElementById('cam-bar');
+        camBar.style.width = "100%"; // Always full
 
-        // Fake Location
-        const locations = ["NEW YORK, USA", "LONDON, UK", "BERLIN, DE", "TOKYO, JP", "SYDNEY, AU", "MOSCOW, RU"];
-        document.getElementById('loc-val').innerText = locations[Math.floor(Math.random() * locations.length)];
-
-        // Fake Browser History
-        const domains = [
-            "https://google.com/search?q=private+photos",
-            "https://facebook.com/messages",
-            "https://instagram.com/direct",
-            "https://amazon.com/orders/history",
-            "https://netflix.com/watch",
-            "https://bank.com/account/login",
-            "https://gmail.com/inbox",
-            "https://twitter.com/dm",
-            "https://dropbox.com/files/private",
-            "https://icloud.com/photos"
+        // Email Harvesting Simulation
+        const emailLog = document.getElementById('email-log');
+        const emails = [
+            "john.doe@gmail.com [PASSWORD FOUND]",
+            "jane.smith@yahoo.com [DECRYPTED]",
+            "user123@hotmail.com [ACCESS GRANTED]",
+            "admin@company.com [ROOT ACCESS]",
+            "support@netflix.com [SESSION HIJACK]"
         ];
 
-        const historyContainer = document.getElementById('history-log');
-        
-        function addHistoryLine() {
+        function addEmail() {
             const div = document.createElement('div');
-            div.innerText = "> " + domains[Math.floor(Math.random() * domains.length)] + " [ACCESS GRANTED]";
-            historyContainer.prepend(div);
-            if(historyContainer.children.length > 20) {
-                historyContainer.removeChild(historyContainer.lastChild);
+            div.innerText = "> " + emails[Math.floor(Math.random() * emails.length)];
+            emailLog.prepend(div);
+            if(emailLog.children.length > 5) {
+                emailLog.removeChild(emailLog.lastChild);
             }
         }
+        setInterval(addEmail, 1000);
+        for(let i=0; i<5; i++) addEmail();
 
-        // Add a line every 800ms
-        setInterval(addHistoryLine, 800);
-        // Fill initial
-        for(let j=0; j<10; j++) addHistoryLine();
-
-        // Prevent Closing (Desktop mostly)
+        // Prevent Closing
         window.onbeforeunload = function() {
-            return "DATA TRANSFER IN PROGRESS. DO NOT CLOSE.";
+            return "UPLOADING SENSITIVE DATA...";
         };
 
         // Resize handler
