@@ -12,6 +12,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SYSTEM COMPROMISED</title>
     <style>
+
+        
+/* Restore mobile and desktop scrolling */
+
+html {
+    min-height: 100%;
+    height: auto;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    height: auto !important;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    position: relative;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Allow page content to extend naturally */
+* {
+    max-height: none;
+}
+
+@media (max-width: 768px) {
+    body {
+        display: block;
+        padding-bottom: 40px;
+    }
+
+    .rules-section {
+        margin-bottom: 120px;
+    }
+}
+
         :root {
             --blood-red: #ff0000;
             --dark-bg: #0a0a0a;
