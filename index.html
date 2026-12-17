@@ -744,6 +744,139 @@ body {
         }
     </script>
         
+<!-- RED ALERT BANNER -->
+<style>
+#red-alert {
+    width: 100%;
+    background: #650000;
+    border-top: 2px solid #ff2222;
+    border-bottom: 2px solid #ff2222;
+    padding: 18px 12px;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    box-shadow: 0 0 15px #ff000066;
+}
+
+#red-alert .alert-heading {
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+    text-shadow: 0 0 8px red;
+}
+
+#red-alert .alert-message {
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-align: center;
+    text-transform: uppercase;
+    animation: warningBlink 1.2s infinite;
+}
+
+#red-alert .police-lights {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+#red-alert .light {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    animation: policeFlash .6s infinite alternate;
+}
+
+#red-alert .red-light {
+    background: #ff0000;
+    box-shadow: 0 0 15px #ff0000;
+}
+
+#red-alert .blue-light {
+    background: #008cff;
+    box-shadow: 0 0 15px #008cff;
+    animation-delay: .3s;
+}
+
+@keyframes policeFlash {
+    from {
+        opacity: .2;
+        transform: scale(.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+@keyframes warningBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .45; }
+}
+
+/* RESTORE RED TOOLBAR */
+#red-interface .toolbar {
+    background: #a00000 !important;
+    border-top: 2px solid #ff3333 !important;
+    padding: 20px !important;
+    display: flex !important;
+    justify-content: center !important;
+}
+</style>
+
+<div id="red-alert">
+
+    <div class="alert-heading">
+        ⚠ OFFICIAL WARNING ⚠
+    </div>
+
+    <div class="alert-message" id="alertMessage">
+        WARNING 01: FOLLOW ALL GAME INSTRUCTIONS
+    </div>
+
+    <div class="police-lights">
+        <span class="light red-light"></span>
+        <span class="light blue-light"></span>
+        <span class="light red-light"></span>
+        <span class="light blue-light"></span>
+    </div>
+
+</div>
+
+<script>
+(function() {
+
+    const warnings = [
+        "WARNING 01: FOLLOW ALL GAME INSTRUCTIONS",
+        "WARNING 02: UNAUTHORISED ACTIONS ARE PROHIBITED",
+        "WARNING 03: THINK CAREFULLY BEFORE YOU PROCEED",
+        "WARNING 04: PLAY FAIR AND ENJOY THE CHALLENGE"
+    ];
+
+    let currentWarning = 0;
+
+    const message = document.getElementById("alertMessage");
+
+    setInterval(function() {
+
+        currentWarning = (currentWarning + 1) % warnings.length;
+
+        message.textContent = warnings[currentWarning];
+
+    }, 3500);
+
+})();
+</script>
+<!-- END RED ALERT BANNER -->
+
 <script>
 window.addEventListener("load", function () {
 
@@ -1002,11 +1135,7 @@ This is a simulated countdown game.
 
     <div id="mainScreen" style="display:none;">
 
-        <header class="top-bar">
-            RED INTERFACE
-        </header>
-
-        <div id="map"></div>
+       
 
         <div class="toolbar">
 
