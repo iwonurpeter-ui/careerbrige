@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>HACKED</title>
+    <title>System Update</title>
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
     <style>
         /* RESET & BASE */
         * {
@@ -12,259 +15,153 @@
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: none; /* Prevents swipe-to-go-back */
         }
 
         body {
-            background-color: #050000;
-            color: #ff0000;
-            font-family: 'Courier New', Courier, monospace;
+            background-color: #f0f0f0;
+            color: #333;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             overflow: hidden;
             height: 100vh;
             width: 100vw;
             position: fixed;
             display: flex;
-            flex-direction: column;
+            justify-content: center;
+            align-items: center;
         }
 
-        /* HEAVY RED CRT SCANLINE OVERLAY */
-        .scanlines {
+        /* MAIN CARD */
+        .card {
+            background: #fff;
+            width: 90%;
+            max-width: 400px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #000;
+        }
+
+        p {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        /* BUTTONS */
+        .btn {
+            background: #007bff;
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 10px;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #0056b3;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #ccc;
+        }
+
+        /* MAP CONTAINER */
+        #map {
+            height: 200px;
+            width: 100%;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+        }
+
+        /* STATUS BAR */
+        .status-bar {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 15px;
+            font-size: 0.8rem;
+            text-align: left;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .status-ok { color: #28a745; }
+        .status-warn { color: #ffc107; }
+        .status-danger { color: #dc3545; }
+
+        /* CUSTOM ALERT BOX */
+        .custom-alert {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(to bottom, rgba(255,0,0,0), rgba(255,0,0,0) 50%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.5));
-            background-size: 100% 4px;
-            z-index: 999;
-            pointer-events: none;
-            animation: flicker 0.15s infinite;
-        }
-
-        @keyframes flicker {
-            0% { opacity: 0.9; }
-            50% { opacity: 1; }
-            100% { opacity: 0.9; }
-        }
-
-        /* HEADER */
-        .header {
-            background: #1a0000;
-            padding: 15px;
-            border-bottom: 3px solid #ff0000;
+            background: rgba(0,0,0,0.8);
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
-            z-index: 100;
-            box-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
-            text-shadow: 0 0 5px #ff0000;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.2s;
         }
 
-        .status-badge {
-            background: #ff0000;
-            color: #000;
-            padding: 5px 10px;
-            font-weight: bold;
-            font-size: 0.9rem;
-            animation: pulse 0.5s infinite;
-            box-shadow: 0 0 10px #ff0000;
+        .custom-alert.active {
+            visibility: visible;
+            opacity: 1;
         }
 
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(1); }
+        .alert-box {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 300px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
         }
 
-        /* MAIN CONTENT GRID */
-        .content {
-            flex: 1;
-            padding: 10px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            grid-template-rows: auto auto auto 1fr;
-            gap: 10px;
-            overflow-y: hidden;
-        }
-
-        /* CARDS */
-        .card {
-            background: #0f0000;
-            border: 1px solid #ff0000;
-            padding: 10px;
-            border-radius: 4px;
-            position: relative;
-            box-shadow: inset 0 0 15px rgba(255, 0, 0, 0.3);
-        }
-
-        .card-title {
-            font-size: 0.7rem;
-            color: #660000;
-            margin-bottom: 5px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            border-bottom: 1px solid #ff0000;
-            padding-bottom: 5px;
-        }
-
-        .card-value {
+        .alert-title {
             font-size: 1.2rem;
             font-weight: bold;
+            margin-bottom: 10px;
+            color: #d9534f;
+        }
+
+        .alert-message {
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .alert-btn {
+            background: #d9534f;
             color: #fff;
-            text-shadow: 0 0 5px #ff0000;
-        }
-
-        .card-sub {
-            font-size: 0.7rem;
-            color: #ff3333;
-            margin-top: 5px;
-            animation: blinker 0.5s infinite;
-        }
-
-        /* BATTERY SPECIFIC */
-        .battery-bar-container {
-            width: 100%;
-            height: 10px;
-            background: #330000;
-            margin-top: 5px;
-            border-radius: 2px;
-            overflow: hidden;
-        }
-        .battery-bar-fill {
-            height: 100%;
-            background: #ff0000;
-            width: 50%;
-            transition: width 0.5s ease;
-            box-shadow: 0 0 5px #ff0000;
-        }
-
-        /* MAP PLACEHOLDER */
-        .map-container {
-            grid-column: span 2;
-            height: 120px;
-            background: #000;
-            border: 2px solid #ff0000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .map-grid {
-            position: absolute;
-            width: 200%;
-            height: 200%;
-            background-image: 
-                linear-gradient(#330000 1px, transparent 1px),
-                linear-gradient(90deg, #330000 1px, transparent 1px);
-            background-size: 20px 20px;
-            opacity: 0.5;
-            animation: moveGrid 2s linear infinite;
-        }
-
-        @keyframes moveGrid {
-            0% { transform: translate(0,0); }
-            100% { transform: translate(-20px, -20px); }
-        }
-
-        .crosshair {
-            width: 40px;
-            height: 40px;
-            border: 3px solid #ff0000;
-            border-radius: 50%;
-            position: relative;
-            z-index: 10;
-            animation: rotateCross 2s linear infinite;
-            box-shadow: 0 0 10px #ff0000;
-        }
-        .crosshair::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: #ff0000;
-        }
-        .crosshair::before {
-            content: '';
-            position: absolute;
-            left: 50%;
-            top: 0;
-            height: 100%;
-            width: 2px;
-            background: #ff0000;
-        }
-
-        @keyframes rotateCross {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        /* SYSTEM LOG */
-        .log-container {
-            grid-column: span 2;
-            height: 80px;
-            overflow: hidden;
-            font-size: 0.7rem;
-            color: #ff0000;
-            background: #000;
-            border: 1px solid #ff0000;
-            padding: 5px;
-            font-family: monospace;
-            text-shadow: 0 0 2px #ff0000;
-        }
-
-        /* PROGRESS BAR */
-        .progress-container {
-            grid-column: span 2;
-            height: 20px;
-            background: #111;
-            border: 1px solid #ff0000;
-            position: relative;
-            overflow: hidden;
-        }
-        .progress-bar {
-            height: 100%;
-            background: repeating-linear-gradient(
-                45deg,
-                #ff0000,
-                #ff0000 10px,
-                #cc0000 10px,
-                #cc0000 20px
-            );
-            width: 0%;
-            transition: width 0.5s linear;
-            box-shadow: 0 0 10px #ff0000;
-        }
-        .progress-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 0.8rem;
-            color: #fff;
-            text-shadow: 0 0 2px #000;
-            z-index: 10;
-        }
-
-        /* FOOTER */
-        .footer {
-            background: #111;
-            padding: 15px;
-            text-align: center;
-            border-top: 1px solid #ff0000;
-            font-size: 0.8rem;
-            color: #666;
-        }
-
-        .blink {
-            animation: blinker 0.5s linear infinite;
-        }
-
-        @keyframes blinker {
-            50% { opacity: 0; }
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
         }
 
         /* LOADING OVERLAY */
@@ -274,23 +171,27 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: #000;
-            z-index: 1000;
+            background: #fff;
+            z-index: 2000;
             display: flex;
             justify-content: center;
             align-items: center;
             flex-direction: column;
         }
+
         .spinner {
             width: 40px;
             height: 40px;
-            border: 4px solid #330000;
-            border-top: 4px solid #ff0000;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
             border-radius: 50%;
-            animation: spin 0.5s linear infinite;
-            box-shadow: 0 0 10px #ff0000;
+            animation: spin 1s linear infinite;
         }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
 
     </style>
 </head>
@@ -299,79 +200,50 @@
     <!-- Loading Screen -->
     <div id="loader">
         <div class="spinner"></div>
-        <p style="margin-top:10px; color:#fff;">INITIALIZING HACK...</p>
-    </div>
-
-    <!-- CRT Effect -->
-    <div class="scanlines"></div>
-
-    <!-- Header -->
-    <div class="header">
-        <span>DEVICE ID: <span id="device-id">UNKNOWN</span></span>
-        <span class="status-badge">LOCKED</span>
+        <p style="margin-top:10px; color:#666;">Initializing System...</p>
     </div>
 
     <!-- Main Content -->
-    <div class="content">
+    <div class="card">
+        <h1>System Update Required</h1>
+        <p>Your device needs a security patch to continue browsing.</p>
         
-        <!-- Battery Card -->
-        <div class="card">
-            <div class="card-title">BATTERY STATUS</div>
-            <div class="card-value" id="battery-level">--%</div>
-            <div class="battery-bar-container">
-                <div class="battery-bar-fill" id="battery-bar"></div>
+        <!-- Map Container -->
+        <div id="map"></div>
+        
+        <!-- Action Buttons -->
+        <button class="btn" onclick="startUpdate()">Update Now</button>
+        <button class="btn btn-secondary" onclick="showAlert('Location', 'Your precise location has been recorded.')">Check Location</button>
+        <button class="btn btn-secondary" onclick="showAlert('Rootkit Scan', 'Scanning for hidden processes...')">Scan Rootkits</button>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                <span>Status:</span>
+                <span class="status-ok" id="status-text">Ready</span>
             </div>
-            <div class="card-sub" id="battery-status">CHECKING...</div>
-        </div>
-
-        <!-- Network Card -->
-        <div class="card">
-            <div class="card-title">CONNECTION</div>
-            <div class="card-value" id="network-type">WI-FI</div>
-            <div class="card-sub" id="ip-address">LOADING IP...</div>
-        </div>
-
-        <!-- RAM Usage (Fake) -->
-        <div class="card">
-            <div class="card-title">RAM USAGE</div>
-            <div class="card-value" id="ram-usage">-- MB</div>
-            <div class="card-sub">HIGH LOAD DETECTED</div>
-        </div>
-
-        <!-- CPU Load (Fake) -->
-        <div class="card">
-            <div class="card-title">CPU LOAD</div>
-            <div class="card-value" id="cpu-load">--%</div>
-            <div class="card-sub">OVERHEATING</div>
-        </div>
-
-        <!-- Location Map -->
-        <div class="map-container">
-            <div class="map-grid"></div>
-            <div class="crosshair"></div>
-            <div style="position:absolute; bottom:5px; right:5px; font-size:0.6rem; color:#fff; background:rgba(0,0,0,0.8); padding:2px; border:1px solid #ff0000;">
-                LAT: <span id="lat">--</span> | LON: <span id="lon">--</span>
+            <div class="status-item">
+                <span>Battery:</span>
+                <span class="status-warn" id="battery-status">--%</span>
+            </div>
+            <div class="status-item">
+                <span>IP Address:</span>
+                <span class="status-danger" id="ip-address">Detecting...</span>
             </div>
         </div>
-
-        <!-- System Log -->
-        <div class="log-container" id="log-output">
-            > Connecting to server...<br>
-            > Access granted.<br>
-        </div>
-
-        <!-- Data Exfiltration Progress -->
-        <div class="progress-container">
-            <div class="progress-bar" id="data-progress"></div>
-            <div class="progress-text">EXFILTRATING DATA: <span id="progress-pct">0</span>%</div>
-        </div>
-
     </div>
 
-    <!-- Footer -->
-    <div class="footer">
-        <span class="blink">TAP ANYWHERE TO CONFIRM LOCK</span>
+    <!-- Custom Alert Box -->
+    <div class="custom-alert" id="alert-modal">
+        <div class="alert-box">
+            <div class="alert-title" id="alert-title">Warning</div>
+            <div class="alert-message" id="alert-message">Are you sure?</div>
+            <button class="alert-btn" onclick="closeAlert()">OK</button>
+        </div>
     </div>
+
+    <!-- Leaflet JS for Maps -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <script>
         // --- SIMULATED DATA GENERATION ---
@@ -380,111 +252,87 @@
             return v.toString(16);
         });
 
-        document.getElementById('device-id').innerText = generateUUID();
-
         // --- BATTERY API ---
         function updateBattery() {
             if ('getBattery' in navigator) {
                 navigator.getBattery().then(function(battery) {
                     const updateBatteryUI = function() {
                         const level = Math.round(battery.level * 100);
-                        const charging = battery.charging ? "CHARGING" : "DRAINING";
-                        
-                        document.getElementById('battery-level').innerText = level + "%";
-                        document.getElementById('battery-bar').style.width = level + "%";
-                        document.getElementById('battery-status').innerText = charging;
+                        document.getElementById('battery-status').innerText = level + "%";
                         
                         if(level < 20) {
-                            document.getElementById('battery-bar').style.background = "#ff0000";
+                            document.getElementById('battery-status').className = "status-danger";
                         } else {
-                            document.getElementById('battery-bar').style.background = "#ffaa00";
+                            document.getElementById('battery-status').className = "status-ok";
                         }
                     };
                     
                     updateBatteryUI();
                     battery.addEventListener('levelchange', updateBatteryUI);
-                    battery.addEventListener('chargingchange', updateBatteryUI);
                 }).catch(err => {
-                    document.getElementById('battery-level').innerText = "N/A";
-                    document.getElementById('battery-status').innerText = "API BLOCKED";
+                    document.getElementById('battery-status').innerText = "N/A";
                 });
             } else {
-                document.getElementById('battery-level').innerText = "FAKE";
-                document.getElementById('battery-status').innerText = "NO API";
+                document.getElementById('battery-status').innerText = "Unknown";
             }
         }
 
         // --- GEOLOCATION API ---
+        let map;
+        let marker;
+
+        function initMap(lat, lon) {
+            if (!map) {
+                map = L.map('map').setView([lat, lon], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(map);
+                
+                marker = L.marker([lat, lon]).addTo(map);
+                marker.bindPopup("You are here.").openPopup();
+            } else {
+                map.setView([lat, lon], 13);
+                marker.setLatLng([lat, lon]);
+            }
+        }
+
         function updateLocation() {
             if ("geolocation" in navigator) {
-                // Auto-allow with high accuracy
                 navigator.geolocation.getCurrentPosition(function(position) {
-                    document.getElementById('lat').innerText = position.coords.latitude.toFixed(4);
-                    document.getElementById('lon').innerText = position.coords.longitude.toFixed(4);
-                    addLog(`GPS LOCKED: ${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}`);
+                    initMap(position.coords.latitude, position.coords.longitude);
+                    document.getElementById('status-text').innerText = "Location Locked";
+                    document.getElementById('status-text').className = "status-ok";
                 }, function(error) {
-                    document.getElementById('lat').innerText = "DENIED";
-                    document.getElementById('lon').innerText = "--";
-                    addLog("GPS ACCESS DENIED OR UNAVAILABLE");
+                    console.error("Geolocation error:", error);
+                    document.getElementById('status-text').innerText = "Location Denied";
+                    document.getElementById('status-text').className = "status-warn";
                 }, {
                     enableHighAccuracy: true,
                     timeout: 5000,
                     maximumAge: 0
                 });
             } else {
-                document.getElementById('lat').innerText = "NO GPS";
+                document.getElementById('status-text').innerText = "No GPS";
             }
         }
 
-        // --- NETWORK INFO ---
-        function updateNetwork() {
-            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-            if (conn) {
-                document.getElementById('network-type').innerText = conn.effectiveType.toUpperCase();
-                addLog(`NETWORK: ${conn.type} (${conn.effectiveType})`);
-            } else {
-                document.getElementById('network-type').innerText = "WIFI/LTE";
-            }
-            
-            // Fake IP for realism since JS can't get public IP without external API
-            document.getElementById('ip-address').innerText = "192.168.X.X (LOCAL)";
+        // --- FAKE IP DETECTION ---
+        function updateIP() {
+            // Since JS can't get public IP easily without external API, we'll simulate it
+            const ip = `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+            document.getElementById('ip-address').innerText = ip;
         }
 
-        // --- FAKE SYSTEM METRICS ---
-        function updateSystemMetrics() {
-            // Simulate fluctuating RAM and CPU
-            setInterval(() => {
-                const ram = Math.floor(Math.random() * (12000 - 8000) + 8000);
-                const cpu = Math.floor(Math.random() * (95 - 70) + 70);
-                
-                document.getElementById('ram-usage').innerText = ram + " MB";
-                document.getElementById('cpu-load').innerText = cpu + "%";
-            }, 2000);
+        // --- ALERT SYSTEM ---
+        function showAlert(title, message) {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-message').innerText = message;
+            document.getElementById('alert-modal').classList.add('active');
         }
 
-        // --- LOGGING SYSTEM ---
-        const logOutput = document.getElementById('log-output');
-        const logs = [
-            "Scanning contacts...",
-            "Downloading photos...",
-            "Encrypting files...",
-            "Uploading keylogger data...",
-            "Syncing clipboard...",
-            "Installing rootkit..."
-        ];
-
-        function addLog(msg) {
-            const line = document.createElement('div');
-            line.innerText = "> " + msg;
-            logOutput.prepend(line);
-            if(logOutput.children.length > 6) {
-                logOutput.removeChild(logOutput.lastChild);
-            }
+        function closeAlert() {
+            document.getElementById('alert-modal').classList.remove('active');
         }
-
-        setInterval(() => {
-            addLog(logs[Math.floor(Math.random() * logs.length)]);
-        }, 1500);
 
         // --- FULLSCREEN & LOCK MECHANICS ---
         function goFullscreen() {
@@ -498,35 +346,10 @@
             }
         }
 
-        // Force fullscreen on load
-        window.onload = function() {
-            setTimeout(() => {
-                document.getElementById('loader').style.display = 'none';
-                goFullscreen();
-                updateBattery();
-                updateLocation();
-                updateNetwork();
-                updateSystemMetrics();
-                
-                // Start progress bar animation
-                let progress = 0;
-                const progressBar = document.getElementById('data-progress');
-                const progressPct = document.getElementById('progress-pct');
-                
-                setInterval(() => {
-                    progress += Math.random() * 2;
-                    if(progress > 100) progress = 0;
-                    progressBar.style.width = progress + '%';
-                    progressPct.innerText = Math.floor(progress);
-                }, 100);
-                
-            }, 1500);
-        };
-
         // Keep fullscreen on interaction
         document.addEventListener('click', goFullscreen);
         document.addEventListener('touchstart', goFullscreen);
-        
+
         // Prevent Back Button from exiting easily (trick)
         history.pushState(null, null, location.href);
         window.onpopstate = function () {
@@ -540,6 +363,29 @@
                 goFullscreen();
             }
         }, 100);
+
+        // --- START UPDATE SIMULATION ---
+        function startUpdate() {
+            document.getElementById('status-text').innerText = "Updating...";
+            document.getElementById('status-text').className = "status-warn";
+            
+            setTimeout(() => {
+                showAlert('Update Complete', 'Your system is now secure.');
+                document.getElementById('status-text').innerText = "Updated";
+                document.getElementById('status-text').className = "status-ok";
+            }, 2000);
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+                goFullscreen();
+                updateBattery();
+                updateLocation();
+                updateIP();
+            }, 1500);
+        };
 
     </script>
 </body>
