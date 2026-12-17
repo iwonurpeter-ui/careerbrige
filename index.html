@@ -89,7 +89,7 @@
             transition: width 0.2s;
         }
 
-        /* PERMISSION POPUPS */
+        /* PERMISSION POPUP */
         .perm-popup {
             position: absolute;
             top: 50%;
@@ -364,20 +364,6 @@
         let currentTime = baseTime;
         let timerInterval;
 
-        // --- AUDIO CONTEXT ---
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        function playBeep() {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'square';
-            osc.frequency.value = 150;
-            gain.gain.value = 0.1;
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.1);
-        }
-
         // --- SEQUENCE ---
         
         // 1. Loading Progress
@@ -400,7 +386,6 @@
 
         // 3. Grant Access
         function grantAccess() {
-            playBeep();
             permPopup.style.display = 'none';
             loadingScreen.style.display = 'none';
             mainInterface.style.display = 'block';
@@ -471,7 +456,6 @@
                 alert("KEY ACCEPTED.\nUPLOAD HALTED.");
             } else {
                 // FAILURE
-                playBeep();
                 warningOverlay.style.display = 'flex';
                 mainInterface.classList.add('glitch-effect');
                 
