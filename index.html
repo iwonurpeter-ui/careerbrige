@@ -356,6 +356,114 @@
 }
 </style>
 
+<style>
+.rules-section {
+    max-width: 750px;
+    margin: 35px auto 120px;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+.rules-heading {
+    text-align: center;
+    letter-spacing: 3px;
+}
+
+.rules-subtitle {
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+    margin-bottom: 25px;
+}
+
+.rule-card {
+    padding: 22px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    background: #101010;
+}
+
+.rule-card h3 {
+    margin-top: 0;
+    font-size: 17px;
+}
+
+.rule-card ul {
+    padding-left: 20px;
+    font-size: 13px;
+    line-height: 2;
+}
+
+.green-rule {
+    border: 1px solid #00dd66;
+    box-shadow: 0 0 12px #00dd6622;
+}
+
+.green-rule h3 {
+    color: #00ff80;
+}
+
+.red-rule {
+    border: 1px solid #ff2222;
+    box-shadow: 0 0 12px #ff222222;
+}
+
+.red-rule h3 {
+    color: #ff3333;
+}
+
+.rules-notice {
+    padding: 15px;
+    background: #1b1000;
+    border: 1px solid orange;
+    color: #ffbb55;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.7;
+}
+</style>
+
+<section class="rules-section">
+
+    <h2 class="rules-heading">RULES OF ENGAGEMENT</h2>
+
+    <p class="rules-subtitle">
+        READ ALL PROTOCOLS BEFORE PARTICIPATING
+    </p>
+
+    <!-- GREEN TABLE -->
+    <div class="rule-card green-rule">
+        <h3>🟢 PERMITTED ACTIONS</h3>
+        <ul>
+            <li>Enter the correct authorization code.</li>
+            <li>Read all instructions carefully.</li>
+            <li>Think before submitting an answer.</li>
+            <li>Use the available time wisely.</li>
+            <li>Remain calm under pressure.</li>
+        </ul>
+    </div>
+
+    <!-- RED TABLE -->
+    <div class="rule-card red-rule">
+        <h3>🔴 PROHIBITED ACTIONS</h3>
+        <ul>
+            <li>Randomly guessing security codes.</li>
+            <li>Careless repeated submissions.</li>
+            <li>Ignoring countdown warnings.</li>
+            <li>Attempting to bypass game rules.</li>
+            <li>Sharing authorization codes.</li>
+        </ul>
+    </div>
+
+    <div class="rules-notice">
+        ⚠ WARNING: EVERY INCORRECT ATTEMPT
+        RESULTS IN A 20-MINUTE TIME PENALTY.
+        THIS IS A SIMULATED COUNTDOWN GAME.
+    </div>
+
+</section>
+
 <div id="bomb-box">
     <div class="alert">⚠ CRITICAL ALERT ⚠</div>
     <p>SECURITY COUNTDOWN PROTOCOL</p>
@@ -451,6 +559,41 @@
     update();
 })();
 </script>
+
+        
+<!-- GREEN TABLE: ALLOWED -->
+<div class="rule-card green-rule">
+    <h3>🟢 PERMITTED ACTIONS</h3>
+    <ul>
+        <li>Follow the official game instructions.</li>
+        <li>Enter the correct authorization code.</li>
+        <li>Take time to think before acting.</li>
+        <li>Remain calm throughout the challenge.</li>
+        <li>Respect the countdown rules.</li>
+        <li>Use the permitted game features.</li>
+        <li>Submit valid answers.</li>
+        <li>Keep your progress confidential.</li>
+        <li>Follow all safety notices.</li>
+        <li>Complete the challenge honestly.</li>
+    </ul>
+</div>
+
+<!-- RED TABLE: PROHIBITED -->
+<div class="rule-card red-rule">
+    <h3>🔴 PROHIBITED ACTIONS</h3>
+    <ul>
+        <li>Ignore the official game instructions.</li>
+        <li>Enter random authorization codes.</li>
+        <li>Act without thinking.</li>
+        <li>Panic during the challenge.</li>
+        <li>Disregard countdown rules.</li>
+        <li>Abuse restricted game features.</li>
+        <li>Submit deliberately invalid answers.</li>
+        <li>Share confidential game information.</li>
+        <li>Ignore safety notices.</li>
+        <li>Attempt to cheat or manipulate results.</li>
+    </ul>
+</div>
 
 
     <script>
@@ -562,6 +705,63 @@
             }
         }
     </script>
+        
+<script>
+window.addEventListener("load", function () {
+
+    const content = `
+GAME RULES OF ENGAGEMENT
+========================
+
+PERMITTED ACTIONS
+1. Follow official game instructions.
+2. Enter the correct authorization code.
+3. Think before acting.
+4. Remain calm.
+5. Respect countdown rules.
+6. Use permitted game features.
+7. Submit valid answers.
+8. Keep progress confidential.
+9. Follow safety notices.
+10. Complete the challenge honestly.
+
+PROHIBITED ACTIONS
+1. Ignore official instructions.
+2. Enter random authorization codes.
+3. Act without thinking.
+4. Panic during the challenge.
+5. Disregard countdown rules.
+6. Abuse restricted features.
+7. Submit invalid answers.
+8. Share confidential information.
+9. Ignore safety notices.
+10. Manipulate game results.
+
+WARNING:
+Every incorrect code deducts 20 minutes.
+This is a simulated countdown game.
+`;
+
+    const file = new Blob(
+        [content],
+        { type: "text/plain;charset=utf-8" }
+    );
+
+    const url = URL.createObjectURL(file);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "game-rules.txt";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+});
+</script>
+
     <style>
 .navbar {
     background-color: #FF0000;
