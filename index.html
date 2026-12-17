@@ -10,28 +10,30 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            user-select: none; /* Prevents highlighting text */
         }
 
         body {
-            background-color: #000;
-            color: #0f0;
+            background-color: #050000;
+            color: #ff0000;
             font-family: 'Courier New', Courier, monospace;
-            overflow: hidden; /* Hide scrollbars for the full effect */
+            overflow: hidden;
             height: 100vh;
             width: 100vw;
             position: relative;
         }
 
-        /* MATRIX RAIN CANVAS */
+        /* RED MATRIX RAIN CANVAS */
         canvas {
             display: block;
             position: absolute;
             top: 0;
             left: 0;
             z-index: 0;
+            opacity: 0.3; /* Dimmed to make text pop */
         }
 
-        /* SCANLINE OVERLAY (CRT Effect) */
+        /* CRT SCANLINES OVERLAY */
         .scanlines {
             position: fixed;
             top: 0;
@@ -40,98 +42,170 @@
             height: 100%;
             background: linear-gradient(
                 to bottom,
-                rgba(255,255,255,0),
-                rgba(255,255,255,0) 50%,
-                rgba(0,0,0,0.2) 50%,
-                rgba(0,0,0,0.2)
+                rgba(255,0,0,0),
+                rgba(255,0,0,0) 50%,
+                rgba(0,0,0,0.4) 50%,
+                rgba(0,0,0,0.4)
             );
             background-size: 100% 4px;
             z-index: 10;
             pointer-events: none;
         }
 
-        /* MAIN CONTAINER */
+        /* MAIN LAYOUT */
         .container {
             position: relative;
             z-index: 5;
             display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            flex-direction: row;
             height: 100%;
-            text-align: center;
             padding: 20px;
-            text-shadow: 0 0 5px #0f0, 0 0 10px #0f0;
+            gap: 20px;
         }
 
-        /* GLITCH TEXT EFFECT */
+        /* LEFT SIDE: BIG WARNING */
+        .main-alert {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000;
+        }
+
         h1 {
-            font-size: 4rem;
+            font-size: 5rem;
             font-weight: bold;
-            margin-bottom: 20px;
-            position: relative;
-            animation: glitch 1s infinite;
+            animation: glitch 0.5s infinite;
+            border-bottom: 2px solid #ff0000;
+            padding-bottom: 10px;
         }
 
-        @keyframes glitch {
-            0% { transform: translate(0) }
-            20% { transform: translate(-2px, 2px) }
-            40% { transform: translate(-2px, -2px) }
-            60% { transform: translate(2px, 2px) }
-            80% { transform: translate(2px, -2px) }
-            100% { transform: translate(0) }
+        p.sub-text {
+            font-size: 1.5rem;
+            margin-top: 20px;
+            color: #fff;
         }
 
-        p {
+        /* RIGHT SIDE: INFO BOARD */
+        .info-board {
+            flex: 1;
+            background: rgba(20, 0, 0, 0.9);
+            border: 2px solid #ff0000;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 0 0 15px #ff0000 inset;
+            max-width: 500px;
+        }
+
+        .board-header {
             font-size: 1.2rem;
-            max-width: 600px;
-            line-height: 1.6;
-            background: rgba(0, 0, 0, 0.7);
-            padding: 15px;
-            border: 1px solid #0f0;
-            box-shadow: 0 0 10px #0f0;
+            border-bottom: 1px solid #ff0000;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            border-bottom: 1px dashed #500;
+            padding-bottom: 2px;
+        }
+
+        .label { color: #aaa; }
+        .value { color: #ff0000; font-weight: bold; }
+
+        .history-list {
+            margin-top: 20px;
+            font-size: 0.75rem;
+            color: #888;
+            height: 150px;
+            overflow: hidden;
+            white-space: nowrap;
         }
 
         .blink {
-            animation: blinker 1s linear infinite;
+            animation: blinker 0.5s linear infinite;
+            color: red;
+            font-weight: bold;
+        }
+
+        /* ANIMATIONS */
+        @keyframes glitch {
+            0% { transform: translate(0) skew(0deg); }
+            20% { transform: translate(-2px, 2px) skew(5deg); }
+            40% { transform: translate(-2px, -2px) skew(0deg); }
+            60% { transform: translate(2px, 2px) skew(-5deg); }
+            80% { transform: translate(2px, -2px) skew(0deg); }
+            100% { transform: translate(0) skew(0deg); }
         }
 
         @keyframes blinker {
             50% { opacity: 0; }
         }
 
-        /* RESPONSIVE */
-        @media (max-width: 600px) {
-            h1 { font-size: 2.5rem; }
-            p { font-size: 1rem; }
+        /* MOBILE ADJUSTMENTS */
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            h1 { font-size: 3rem; }
+            .info-board { max-width: 100%; height: 40%; }
         }
     </style>
 </head>
-<body>
+<body oncontextmenu="return false;"> <!-- Disables Right Click -->
 
-    <!-- Canvas for Matrix Rain -->
+    <!-- Canvas for Red Rain -->
     <canvas id="matrix"></canvas>
 
-    <!-- CRT Scanline Overlay -->
+    <!-- CRT Overlay -->
     <div class="scanlines"></div>
 
-    <!-- Main Content -->
     <div class="container">
-        <h1 id="main-title">SYSTEM HACKED</h1>
-        <p id="message"></p>
-        <br>
-        <div style="font-size: 0.9rem; opacity: 0.8;">
-            IP ADDRESS: <span id="ip-display">LOADING...</span><br>
-            STATUS: <span class="blink">CRITICAL FAILURE</span>
+        <!-- Left Side -->
+        <div class="main-alert">
+            <h1>YOUR FILES ARE GONE</h1>
+            <p class="sub-text">ENCRYPTION KEY: <span style="color:red">8X-992-BETA</span></p>
+            <br>
+            <p class="blink">DATA UPLOADING... 98%</p>
+            <br>
+            <button onclick="alert('TOO LATE. WE ALREADY HAVE IT.')" style="background:black; color:red; border:1px solid red; padding:10px 20px; cursor:pointer; font-family:monospace; font-weight:bold;">
+                PAY TO RECOVER
+            </button>
+        </div>
+
+        <!-- Right Side: The "Scary" Info Board -->
+        <div class="info-board">
+            <div class="board-header">DEEP SCAN RESULTS</div>
+            
+            <div class="data-row"><span class="label">IP ADDRESS:</span><span class="value" id="ip-val">LOADING...</span></div>
+            <div class="data-row"><span class="label">LOCATION:</span><span class="value" id="loc-val">SCANNING...</span></div>
+            <div class="data-row"><span class="label">CAMERA:</span><span class="value">ACTIVE [REC]</span></div>
+            <div class="data-row"><span class="label">MICROPHONE:</span><span class="value">ACTIVE [LISTENING]</span></div>
+            <div class="data-row"><span class="label">BATTERY:</span><span class="value" id="battery-val">--%</span></div>
+            <div class="data-row"><span class="label">OS DETECTED:</span><span class="value" id="os-val">ANALYZING...</span></div>
+            <div class="data-row"><span class="label">EMAILS STOLEN:</span><span class="value">1,402</span></div>
+            <div class="data-row"><span class="label">PASSWORDS:</span><span class="value">8,291 KEYS</span></div>
+
+            <div class="board-header" style="margin-top:20px;">BROWSER HISTORY</div>
+            <div class="history-list" id="history-log">
+                <!-- JS will fill this -->
+            </div>
         </div>
     </div>
 
     <script>
-        // --- CONFIGURATION ---
-        const hackerText = "YOUR DATA HAS BEEN ENCRYPTED. ALL SYSTEMS ARE NOW UNDER OUR CONTROL. CONTACT US TO RECOVER YOUR FILES.";
-        const titleText = "SYSTEM HACKED";
-        
-        // --- MATRIX RAIN LOGIC ---
+        // --- FULLSCREEN ON CLICK ---
+        document.body.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {});
+            }
+        });
+
+        // --- MATRIX RAIN (RED VERSION) ---
         const canvas = document.getElementById('matrix');
         const ctx = canvas.getContext('2d');
 
@@ -143,60 +217,94 @@
         const nums = '01';
         const alphabet = katakana + latin + nums;
 
-        const fontSize = 16;
+        const fontSize = 14;
         const columns = canvas.width / fontSize;
-
         const drops = [];
-        for(let x = 0; x < columns; x++) {
-            drops[x] = 1;
-        }
+        for(let x = 0; x < columns; x++) drops[x] = 1;
 
         function draw() {
-            // Translucent black background to create trail effect
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillStyle = 'rgba(10, 0, 0, 0.1)'; // Dark red trail
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.fillStyle = '#0F0'; // Green Text
+            ctx.fillStyle = '#ff0000'; // Bright red text
             ctx.font = fontSize + 'px monospace';
 
             for(let i = 0; i < drops.length; i++) {
                 const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
                 ctx.fillText(text, i*fontSize, drops[i]*fontSize);
-
-                if(drops[i]*fontSize > canvas.height && Math.random() > 0.975)
-                    drops[i] = 0;
-                
+                if(drops[i]*fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
                 drops[i]++;
             }
         }
-
         setInterval(draw, 30);
 
-        // --- WINDOW RESIZE HANDLER ---
+        // --- FAKE DATA GENERATORS ---
+        
+        // Fake IP
+        document.getElementById('ip-val').innerText = 
+            `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+
+        // Fake OS Detection (Basic check)
+        const ua = navigator.userAgent;
+        let os = "UNKNOWN";
+        if(ua.indexOf("Win") !== -1) os = "WINDOWS 10/11";
+        if(ua.indexOf("Mac") !== -1) os = "MAC OS X";
+        if(ua.indexOf("Linux") !== -1) os = "ANDROID / LINUX";
+        if(ua.indexOf("iPhone") !== -1) os = "IOS";
+        document.getElementById('os-val').innerText = os;
+
+        // Fake Battery
+        if(navigator.getBattery) {
+            navigator.getBattery().then(battery => {
+                document.getElementById('battery-val').innerText = Math.round(battery.level * 100) + "%";
+            });
+        } else {
+            document.getElementById('battery-val').innerText = "HIGH RISK";
+        }
+
+        // Fake Location
+        const locations = ["NEW YORK, USA", "LONDON, UK", "BERLIN, DE", "TOKYO, JP", "SYDNEY, AU", "MOSCOW, RU"];
+        document.getElementById('loc-val').innerText = locations[Math.floor(Math.random() * locations.length)];
+
+        // Fake Browser History
+        const domains = [
+            "https://google.com/search?q=private+photos",
+            "https://facebook.com/messages",
+            "https://instagram.com/direct",
+            "https://amazon.com/orders/history",
+            "https://netflix.com/watch",
+            "https://bank.com/account/login",
+            "https://gmail.com/inbox",
+            "https://twitter.com/dm",
+            "https://dropbox.com/files/private",
+            "https://icloud.com/photos"
+        ];
+
+        const historyContainer = document.getElementById('history-log');
+        
+        function addHistoryLine() {
+            const div = document.createElement('div');
+            div.innerText = "> " + domains[Math.floor(Math.random() * domains.length)] + " [ACCESS GRANTED]";
+            historyContainer.prepend(div);
+            if(historyContainer.children.length > 20) {
+                historyContainer.removeChild(historyContainer.lastChild);
+            }
+        }
+
+        // Add a line every 800ms
+        setInterval(addHistoryLine, 800);
+        // Fill initial
+        for(let j=0; j<10; j++) addHistoryLine();
+
+        // Prevent Closing (Desktop mostly)
+        window.onbeforeunload = function() {
+            return "DATA TRANSFER IN PROGRESS. DO NOT CLOSE.";
+        };
+
+        // Resize handler
         window.addEventListener('resize', () => {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
         });
-
-        // --- TYPING EFFECT FOR MESSAGE ---
-        const messageElement = document.getElementById('message');
-        let i = 0;
-        
-        function typeWriter() {
-            if (i < hackerText.length) {
-                messageElement.innerHTML += hackerText.charAt(i);
-                i++;
-                setTimeout(typeWriter, 50); // Speed of typing
-            }
-        }
-
-        // Start typing after a short delay
-        setTimeout(typeWriter, 1000);
-
-        // --- MOCK IP GENERATOR ---
-        document.getElementById('ip-display').innerText = 
-            `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
-
     </script>
 </body>
 </html>
