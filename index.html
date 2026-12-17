@@ -801,9 +801,11 @@ This is a simulated countdown game.
 </script>
 
 
-<!-- RED INTERFACE -->
+<!-- ================= RED INTERFACE ================= -->
+
 <style>
-#red-interface, #red-interface * {
+#red-interface,
+#red-interface * {
     box-sizing: border-box;
 }
 
@@ -811,6 +813,8 @@ This is a simulated countdown game.
     font-family: Arial, sans-serif;
     color: white;
 }
+
+/* PERMISSION SCREEN */
 
 #red-interface #permissionScreen {
     position: fixed;
@@ -825,12 +829,13 @@ This is a simulated countdown game.
 
 #red-interface .permission-panel {
     width: 100%;
-    max-width: 400px;
-    text-align: center;
+    max-width: 420px;
     background: #180000;
     border: 1px solid #a00000;
-    padding: 30px 20px;
+    padding: 30px 22px;
     border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 0 25px #70000055;
 }
 
 #red-interface .permission-panel h2 {
@@ -841,22 +846,37 @@ This is a simulated countdown game.
 #red-interface .permission-panel p {
     color: #ccc;
     line-height: 1.6;
+    font-size: 14px;
 }
 
-#red-interface .permission-panel button {
+#red-interface .red-button {
     width: 100%;
     padding: 15px;
+    margin-top: 15px;
     background: #a00000;
     color: white;
-    border: 1px solid red;
+    border: 1px solid #ff3333;
     font-weight: bold;
     cursor: pointer;
 }
 
+#red-interface .red-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+#red-interface #cameraStatus {
+    color: #ff5555;
+    margin-top: 20px;
+}
+
+/* MAIN INTERFACE */
+
 #red-interface .top-bar {
+    min-height: 58px;
+    width: 100%;
     background: #a00000;
     color: white;
-    min-height: 58px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -892,38 +912,94 @@ This is a simulated countdown game.
 }
 
 #red-interface #micStatus {
+    background: #080000;
     text-align: center;
     color: #ccc;
     padding: 12px;
-    background: #080000;
     font-size: 13px;
 }
+
+/* CONGRATULATIONS POPUP */
+
+#red-interface #successPopup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000000;
+    background: #000000dd;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+#red-interface .success-card {
+    width: 100%;
+    max-width: 350px;
+    padding: 30px 20px;
+    background: #180000;
+    border: 1px solid #00cc66;
+    border-radius: 10px;
+    text-align: center;
+}
+
+#red-interface .success-card h2 {
+    color: #00dd77;
+}
+
+#red-interface .success-card p {
+    color: #ddd;
+    line-height: 1.6;
+}
+
 </style>
+
 
 <div id="red-interface">
 
     <!-- PERMISSION SCREEN -->
+
     <div id="permissionScreen">
+
         <div class="permission-panel">
-            <h2>DEVICE ACCESS</h2>
 
-            <p>
-                This experience requests camera and location
-                access. Your browser will ask you to approve
-                each permission.
-            </p>
-
-            <button type="button" onclick="redRequestPermissions()">
-                CONTINUE
-            </button>
+            <h2>SECURITY CHECKPOINT</h2>
 
             <p id="permissionStatus">
-                Waiting for permission.
+                Step 1: Location access is required.
             </p>
+
+            <button
+                class="red-button"
+                id="locationButton"
+                type="button"
+                onclick="redStartAccess()">
+
+                ALLOW LOCATION
+
+            </button>
+
+            <div id="cameraStatus"></div>
+
+            <div id="continueArea" style="display:none;">
+
+                <button
+                    class="red-button"
+                    type="button"
+                    onclick="redEnterSite()">
+
+                    CONTINUE TO SITE
+
+                </button>
+
+            </div>
+
         </div>
+
     </div>
 
+
     <!-- MAIN INTERFACE -->
+
     <div id="mainScreen" style="display:none;">
 
         <header class="top-bar">
@@ -933,432 +1009,292 @@ This is a simulated countdown game.
         <div id="map"></div>
 
         <div class="toolbar">
-            <button id="micButton" type="button"
-                onclick="redToggleMic()">🎙</button>
+
+            <button
+                id="micButton"
+                type="button"
+                onclick="redToggleMic()">
+
+                🎙
+
+            </button>
+
         </div>
 
-        <div id="micStatus">Microphone inactive</div>
+        <div id="micStatus">
+            Microphone inactive
+        </div>
+
+    </div>
+
+
+    <!-- SUCCESS POPUP -->
+
+    <div id="successPopup">
+
+        <div class="success-card">
+
+            <h2>🎉 CONGRATULATIONS!</h2>
+
+            <p>
+                Access granted. Welcome to the experience.
+            </p>
+
+            <button
+                class="red-button"
+                onclick="document.getElementById('successPopup').style.display='none'">
+
+                CONTINUE
+
+            </button>
+
+        </div>
 
     </div>
 
 </div>
 
-<script>
-(function () {
-    let micStream = null;
 
-    async function requestPermissions() {
+<script>
+(function() {
+
+    const ACCESS_KEY = "red_interface_completed";
+
+    let micStream = null;
+    let locationData = null;
+    let cameraAttempted = false;
+
+
+    /* LOCATION FIRST */
+
+    async function startAccess() {
+
         const status =
             document.getElementById("permissionStatus");
 
-        let cameraStream = null;
+        const button =
+            document.getElementById("locationButton");
 
-        try {
-            if (!navigator.mediaDevices?.getUserMedia ||
-                !navigator.geolocation) {
-                throw new Error("Required browser features unavailable.");
+        const cameraStatus =
+            document.getElementById("cameraStatus");
+
+        const continueArea =
+            document.getElementById("continueArea");
+
+        if (!navigator.geolocation) {
+            status.textContent =
+                "Location is not supported by this browser.";
+            return;
+        }
+
+        button.disabled = true;
+        status.textContent =
+            "Requesting location permission...";
+
+        navigator.geolocation.getCurrentPosition(
+
+            function(position) {
+
+                locationData = position.coords;
+
+                status.textContent =
+                    "LOCATION VERIFIED.";
+
+                button.style.display = "none";
+
+                // Display the map.
+                const lat = locationData.latitude;
+                const lon = locationData.longitude;
+
+                const iframe =
+                    document.createElement("iframe");
+
+                iframe.title = "Location map";
+                iframe.width = "100%";
+                iframe.height = "100%";
+                iframe.style.border = "0";
+                iframe.loading = "lazy";
+
+                iframe.src =
+                    "https://www.openstreetmap.org/export/embed.html?" +
+                    "bbox=" + (lon - 0.01) + "%2C" +
+                    (lat - 0.01) + "%2C" +
+                    (lon + 0.01) + "%2C" +
+                    (lat + 0.01) +
+                    "&layer=mapnik&marker=" +
+                    lat + "%2C" + lon;
+
+                document
+                    .getElementById("map")
+                    .replaceChildren(iframe);
+
+
+                // CAMERA REQUEST SECOND.
+                cameraStatus.textContent =
+                    "📸 PAPARAZZI ALERT: Camera access request coming next.";
+
+                continueArea.style.display = "block";
+
+                setTimeout(function() {
+                    requestCamera();
+                }, 1200);
+
+            },
+
+            function(error) {
+
+                button.disabled = false;
+
+                status.textContent =
+                    error.code === 1
+                    ? "Location permission denied. Enable location access to continue."
+                    : "Location unavailable. Please try again.";
+
+            },
+
+            {
+                enableHighAccuracy: false,
+                timeout: 30000,
+                maximumAge: 0
             }
 
-            status.textContent = "Requesting camera permission...";
+        );
 
-            cameraStream =
+    }
+
+
+    /* CAMERA SECOND */
+
+    async function requestCamera() {
+
+        const cameraStatus =
+            document.getElementById("cameraStatus");
+
+        if (cameraAttempted) return;
+
+        cameraAttempted = true;
+
+        if (!navigator.mediaDevices?.getUserMedia) {
+            cameraStatus.textContent =
+                "Camera unavailable. You can still continue.";
+            return;
+        }
+
+        try {
+
+            cameraStatus.textContent =
+                "📸 CAMERA ACCESS: Your browser will ask for permission.";
+
+            const stream =
                 await navigator.mediaDevices.getUserMedia({
                     video: true,
                     audio: false
                 });
 
-            status.textContent = "Requesting location permission...";
+            // Stop camera immediately.
+            stream.getTracks().forEach(track => track.stop());
 
-            const position = await new Promise((resolve, reject) => {
-                navigator.geolocation.getCurrentPosition(
-                    resolve,
-                    reject,
-                    {
-                        enableHighAccuracy: false,
-                        timeout: 15000
-                    }
-                );
-            });
+            cameraStatus.textContent =
+                "Camera permission granted. You may continue.";
 
-            cameraStream.getTracks().forEach(track => track.stop());
+        } catch(error) {
 
-            const lat = position.coords.latitude;
-            const lon = position.coords.longitude;
+            cameraStatus.textContent =
+                "Camera permission not granted. You may still continue.";
 
-            const map = document.getElementById("map");
-
-            const iframe = document.createElement("iframe");
-
-            iframe.title = "Location map";
-            iframe.width = "100%";
-            iframe.height = "100%";
-            iframe.style.border = "0";
-            iframe.loading = "lazy";
-
-            iframe.src =
-                "https://www.openstreetmap.org/export/embed.html?" +
-                "bbox=" + (lon - 0.01) + "%2C" +
-                (lat - 0.01) + "%2C" +
-                (lon + 0.01) + "%2C" +
-                (lat + 0.01) +
-                "&layer=mapnik&marker=" + lat + "%2C" + lon;
-
-            map.replaceChildren(iframe);
-
-            document.getElementById("permissionScreen").style.display = "none";
-            document.getElementById("mainScreen").style.display = "block";
-
-        } catch (error) {
-            if (cameraStream) {
-                cameraStream.getTracks().forEach(track => track.stop());
-            }
-
-            status.textContent =
-                "Permission denied or unavailable. Check browser settings.";
         }
+
     }
 
+
+    /* ENTER SITE */
+
+    function enterSite() {
+
+        localStorage.setItem(ACCESS_KEY, "completed");
+
+        document.getElementById("permissionScreen").style.display = "none";
+
+        document.getElementById("mainScreen").style.display = "block";
+
+        document.getElementById("successPopup").style.display = "flex";
+
+    }
+
+
+    /* MICROPHONE */
+
     async function toggleMic() {
-        const status = document.getElementById("micStatus");
-        const button = document.getElementById("micButton");
+
+        const status =
+            document.getElementById("micStatus");
+
+        const button =
+            document.getElementById("micButton");
 
         if (micStream) {
+
             micStream.getTracks().forEach(track => track.stop());
+
             micStream = null;
 
             button.textContent = "🎙";
             status.textContent = "Microphone inactive";
+
             return;
+
         }
 
         try {
-            micStream = await navigator.mediaDevices.getUserMedia({
-                audio: true
-            });
+
+            micStream =
+                await navigator.mediaDevices.getUserMedia({
+                    audio: true
+                });
 
             button.textContent = "🔴";
-            status.textContent = "Microphone active. Tap to stop.";
 
-        } catch (error) {
+            status.textContent =
+                "Microphone active. Tap to stop.";
+
+        } catch(error) {
+
             status.textContent =
                 "Microphone permission denied or unavailable.";
+
         }
+
     }
 
-    window.redRequestPermissions = requestPermissions;
+
+    /* RELOAD: SKIP COMPLETED PERMISSIONS */
+
+    function restoreAccess() {
+
+        if (localStorage.getItem(ACCESS_KEY) === "completed") {
+
+            document.getElementById("permissionScreen").style.display = "none";
+
+            document.getElementById("mainScreen").style.display = "block";
+
+            document.getElementById("successPopup").style.display = "none";
+
+        }
+
+    }
+
+
+    // Expose functions.
+    window.redStartAccess = startAccess;
+    window.redEnterSite = enterSite;
     window.redToggleMic = toggleMic;
+
+    restoreAccess();
+
 })();
 </script>
-<!-- END RED INTERFACE -->
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#8B0000">
-<title>Red Interface</title>
-
-<style>
-* {
-    box-sizing: border-box;
-}
-
-html, body {
-    margin: 0;
-    min-height: 100%;
-    background: #080000;
-    color: white;
-    font-family: Arial, sans-serif;
-    overflow-x: hidden;
-}
-
-body {
-    min-height: 100vh;
-}
-
-/* PERMISSION SCREEN */
-
-#permissionScreen {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: #080000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-}
-
-.permission-panel {
-    width: 100%;
-    max-width: 400px;
-    text-align: center;
-}
-
-.permission-panel h2 {
-    color: #ff3333;
-    letter-spacing: 2px;
-}
-
-.permission-panel p {
-    color: #bbb;
-    line-height: 1.6;
-}
-
-button {
-    cursor: pointer;
-}
-
-.permission-panel button {
-    width: 100%;
-    padding: 15px;
-    margin-top: 20px;
-    background: #a00000;
-    color: white;
-    border: 1px solid red;
-    font-weight: bold;
-}
-
-#permissionStatus {
-    font-size: 13px;
-    color: #ff5555;
-}
-
-/* RED HEADER */
-
-.top-bar {
-    width: 100%;
-    height: 58px;
-    background: #a00000;
-    border-bottom: 2px solid #ff3333;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    letter-spacing: 3px;
-    font-weight: bold;
-}
-
-/* MAP */
-
-#map {
-    width: 100%;
-    height: 65vh;
-    min-height: 300px;
-    background: #160000;
-}
-
-/* MICROPHONE TOOLBAR */
-
-.toolbar {
-    width: 100%;
-    background: #a00000;
-    border-top: 2px solid #ff3333;
-    padding: 20px;
-    display: flex;
-    justify-content: center;
-}
-
-#micButton {
-    width: 65px;
-    height: 65px;
-    border-radius: 50%;
-    background: #180000;
-    color: white;
-    border: 2px solid white;
-    font-size: 25px;
-}
-
-#micStatus {
-    text-align: center;
-    color: #ccc;
-    font-size: 13px;
-    padding: 12px;
-}
-
-</style>
-</head>
-
-<body>
-
-<!-- PERMISSION SCREEN -->
-
-<div id="permissionScreen">
-
-    <div class="permission-panel">
-
-        <h2>DEVICE ACCESS</h2>
-
-        <p>
-            This experience requests access to your camera
-            and location. You will be asked to approve
-            each permission through your browser.
-        </p>
-
-        <button onclick="requestPermissions()">
-            CONTINUE
-        </button>
-
-        <p id="permissionStatus">
-            Waiting for permission.
-        </p>
-
-    </div>
-
-</div>
-
-
-<!-- MAIN INTERFACE -->
-
-<div id="mainScreen" style="display:none;">
-
-    <header class="top-bar">
-        RED INTERFACE
-    </header>
-
-    <div id="map"></div>
-
-    <div class="toolbar">
-        <button id="micButton" onclick="toggleMic()">
-            🎙
-        </button>
-    </div>
-
-    <div id="micStatus">
-        Microphone inactive
-    </div>
-
-</div>
-
-
-<script>
-
-/* CAMERA AND LOCATION */
-
-let visitorLatitude;
-let visitorLongitude;
-
-async function requestPermissions() {
-
-    const status = document.getElementById("permissionStatus");
-    let cameraStream;
-
-    try {
-
-        status.textContent = "Requesting camera permission...";
-
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: true,
-            audio: false
-        });
-
-        status.textContent = "Requesting location permission...";
-
-        const position = await new Promise((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition(
-                resolve,
-                reject,
-                { enableHighAccuracy: false, timeout: 15000 }
-            );
-        });
-
-        visitorLatitude = position.coords.latitude;
-        visitorLongitude = position.coords.longitude;
-
-        // Stop camera after permission check.
-        cameraStream.getTracks().forEach(track => track.stop());
-
-        document.getElementById("permissionScreen").style.display = "none";
-        document.getElementById("mainScreen").style.display = "block";
-
-        showMap();
-
-    } catch (error) {
-
-        if (cameraStream) {
-            cameraStream.getTracks().forEach(track => track.stop());
-        }
-
-        status.textContent =
-            "Permission denied or unavailable. Please check browser settings.";
-
-    }
-
-}
-
-
-/* MAP DISPLAY */
-
-function showMap() {
-
-    const map = document.getElementById("map");
-
-    const mapURL =
-        "https://www.openstreetmap.org/?mlat=" +
-        visitorLatitude +
-        "&mlon=" +
-        visitorLongitude +
-        "#map=16/" +
-        visitorLatitude +
-        "/" +
-        visitorLongitude;
-
-    const iframe = document.createElement("iframe");
-
-    iframe.src = mapURL;
-    iframe.width = "100%";
-    iframe.height = "100%";
-    iframe.style.border = "0";
-    iframe.title = "Your location map";
-    iframe.loading = "lazy";
-
-    map.appendChild(iframe);
-
-}
-
-
-/* MICROPHONE */
-
-let micStream = null;
-
-async function toggleMic() {
-
-    const status = document.getElementById("micStatus");
-    const button = document.getElementById("micButton");
-
-    if (micStream) {
-
-        micStream.getTracks().forEach(track => track.stop());
-        micStream = null;
-
-        button.textContent = "🎙";
-        status.textContent = "Microphone inactive";
-
-        return;
-    }
-
-    try {
-
-        micStream = await navigator.mediaDevices.getUserMedia({
-            audio: true
-        });
-
-        button.textContent = "🔴";
-        status.textContent = "Microphone active. Tap to stop.";
-
-    } catch (error) {
-
-        status.textContent = "Microphone permission denied or unavailable.";
-
-    }
-
-}
-
-</script>
-
-</body>
-</html>
-
+<!-- =============== END RED INTERFACE =============== -->
         
     <style>
 .navbar {
