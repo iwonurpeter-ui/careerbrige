@@ -10,6 +10,7 @@
             --dark-bg: #0a0a0a;
             --terminal-green: #00ff41;
             --alert-yellow: #ffcc00;
+            --bar-red: #8b0000;
         }
 
         body {
@@ -21,13 +22,34 @@
             overflow: hidden;
             height: 100vh;
             display: flex;
-            justify-content: center;
-            align-items: center;
             flex-direction: column;
         }
 
-        /* INTRO SCREEN */
-        #intro-screen {
+        /* FAKE BROWSER URL BAR */
+        .url-bar {
+            background: #222;
+            color: #aaa;
+            padding: 10px;
+            font-size: 0.8rem;
+            border-bottom: 2px solid var(--blood-red);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .lock-icon {
+            color: var(--blood-red);
+        }
+
+        .url-text {
+            color: var(--blood-red);
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* LOADING SCREEN */
+        #loading-screen {
             position: fixed;
             top: 0;
             left: 0;
@@ -39,47 +61,59 @@
             justify-content: center;
             align-items: center;
             flex-direction: column;
-            cursor: pointer;
+            padding: 20px;
+            box-sizing: border-box;
         }
 
-        .skull-face {
-            width: 150px;
-            height: 150px;
-            background: radial-gradient(circle, #330000 20%, #000 70%);
-            border-radius: 50%;
-            box-shadow: 0 0 50px var(--blood-red);
-            animation: breathe 3s infinite ease-in-out;
-            position: relative;
+        .loader-text {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            animation: blinker 1s linear infinite;
         }
 
-        .skull-face::before, .skull-face::after {
-            content: '';
+        @keyframes blinker { 50% { opacity: 0; } }
+
+        .progress-container {
+            width: 80%;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #555;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--blood-red);
+            transition: width 0.2s;
+        }
+
+        /* PERMISSION POPUPS */
+        .perm-popup {
             position: absolute;
-            top: 40%;
-            width: 30px;
-            height: 30px;
-            background: #000;
-            border-radius: 50%;
-            box-shadow: 0 0 10px var(--blood-red);
-        }
-        .skull-face::before { left: 30px; }
-        .skull-face::after { right: 30px; }
-
-        @keyframes breathe {
-            0%, 100% { transform: scale(1); box-shadow: 0 0 20px var(--blood-red); }
-            50% { transform: scale(1.1); box-shadow: 0 0 80px var(--blood-red); }
-        }
-
-        .tap-text {
-            margin-top: 20px;
-            color: #666;
-            font-size: 0.8rem;
-            letter-spacing: 2px;
-            animation: fadeOut 2s forwards;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #1a1a1a;
+            border: 2px solid var(--blood-red);
+            padding: 20px;
+            width: 80%;
+            max-width: 300px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(255,0,0,0.5);
+            z-index: 9998;
+            display: none;
         }
 
-        @keyframes fadeOut {
-            to { opacity: 0; }
+        .perm-btn {
+            margin-top: 15px;
+            background: var(--blood-red);
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            cursor: pointer;
         }
 
         /* MAIN INTERFACE */
@@ -87,87 +121,62 @@
             display: none;
             width: 100%;
             height: 100%;
-            padding: 20px;
-            box-sizing: border-box;
-            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjMDAwMDAwIi8+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMxMTExMTEiLz4KPC9zdmc+');
-            position: relative;
-            z-index: 10;
-        }
-
-        /* RAT ALERT POPUP */
-        .rat-alert {
-            background: #1a1a1a;
-            border: 2px solid var(--blood-red);
             padding: 15px;
-            margin-bottom: 20px;
-            box-shadow: 0 0 20px rgba(255,0,0,0.5);
-            animation: slideDown 0.5s ease-out;
+            box-sizing: border-box;
             position: relative;
+            background: radial-gradient(circle at center, #1a0000 0%, #000 100%);
         }
 
-        @keyframes slideDown {
-            from { transform: translateY(-100%); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
-        .rat-title {
-            color: var(--blood-red);
-            font-weight: bold;
-            font-size: 1.2rem;
-            margin-bottom: 5px;
-        }
-
-        .rat-status {
-            font-size: 0.9rem;
-            color: #ccc;
-        }
-
-        /* HEADER INFO */
-        h1 {
-            text-align: center;
-            color: var(--blood-red);
-            text-shadow: 0 0 10px red;
-            font-size: 2rem;
-            margin: 10px 0;
-        }
-
-        .info-grid {
+        /* STATUS INDICATORS */
+        .status-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, 1fr);
             gap: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             font-size: 0.8rem;
-            color: #888;
         }
 
-        .info-item span {
-            color: white;
-            float: right;
+        .status-item {
+            background: rgba(255,0,0,0.1);
+            border: 1px solid var(--blood-red);
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--blood-red);
+            border-radius: 50%;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
         }
 
         /* UPLOAD FEED */
         .upload-feed {
-            height: 100px;
+            height: 80px;
             background: #000;
             border: 1px solid #333;
             padding: 10px;
             overflow: hidden;
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             color: var(--terminal-green);
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             font-family: monospace;
-        }
-
-        .log-line {
-            margin: 2px 0;
-            opacity: 0.8;
         }
 
         /* COUNTDOWN */
         .countdown-container {
             text-align: center;
-            margin: 20px 0;
-            border: 1px solid #333;
+            margin: 10px 0;
+            border: 1px solid var(--blood-red);
             padding: 10px;
             background: rgba(0,0,0,0.8);
         }
@@ -176,12 +185,7 @@
             font-size: 2rem;
             color: white;
             font-weight: bold;
-        }
-
-        .label {
-            color: var(--blood-red);
-            font-size: 0.8rem;
-            text-transform: uppercase;
+            text-shadow: 0 0 5px red;
         }
 
         /* INPUT BOX */
@@ -199,7 +203,7 @@
             color: var(--blood-red);
             padding: 15px;
             font-family: monospace;
-            font-size: 1.2rem;
+            font-size: 1rem;
             text-align: center;
             outline: none;
         }
@@ -220,50 +224,96 @@
             text-transform: uppercase;
         }
 
-        /* GLITCH EFFECTS */
-        .glitch-overlay {
+        /* WARNING OVERLAY */
+        #warning-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(255, 0, 0, 0.1);
-            pointer-events: none;
-            z-index: 5;
+            background: rgba(0,0,0,0.9);
+            z-index: 200;
             display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
         }
 
-        @media (max-width: 600px) {
-            h1 { font-size: 1.5rem; }
-            .timer { font-size: 1.5rem; }
+        .warning-icon {
+            font-size: 4rem;
+            color: var(--blood-red);
+            margin-bottom: 20px;
+        }
+
+        .glitch-effect {
+            animation: glitch 0.2s infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-5px, 5px) }
+            40% { transform: translate(-5px, -5px) }
+            60% { transform: translate(5px, 5px) }
+            80% { transform: translate(5px, -5px) }
+            100% { transform: translate(0) }
+        }
+
+        /* SCANLINES */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
+            background-size: 100% 4px;
+            z-index: 50;
+            pointer-events: none;
         }
     </style>
 </head>
 <body>
 
-    <!-- INTRO -->
-    <div id="intro-screen">
-        <div class="skull-face"></div>
-        <div class="tap-text">TAP TO VERIFY SECURITY</div>
+    <!-- FAKE URL BAR -->
+    <div class="url-bar">
+        <span class="lock-icon">🔒</span>
+        <span class="url-text">https://secure-system-update.com/hacked_v2.exe</span>
+    </div>
+
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen">
+        <div class="loader-text">DO NOT CLOSE TAB<br>VERIFYING DEVICE...</div>
+        <div class="progress-container">
+            <div class="progress-bar" id="prog-bar"></div>
+        </div>
+    </div>
+
+    <!-- PERMISSION POPUP -->
+    <div class="perm-popup" id="perm-popup">
+        <p style="margin-bottom:10px;">Allow <strong>CAMERA & LOCATION</strong> access?</p>
+        <button class="perm-btn" onclick="grantAccess()">ALLOW</button>
+    </div>
+
+    <!-- WARNING OVERLAY -->
+    <div id="warning-overlay">
+        <div class="warning-icon">⚠️</div>
+        <h2 style="color:red; margin-bottom:10px;">INVALID KEY</h2>
+        <p style="font-size:0.9rem;">UPLOAD SPEED INCREASED.<br>TIME ADDED: +20 MINUTES</p>
     </div>
 
     <!-- MAIN INTERFACE -->
     <div id="main-interface">
-        <div class="glitch-overlay" id="glitch-bg"></div>
+        <div class="scanlines"></div>
 
-        <!-- RAT Alert -->
-        <div class="rat-alert">
-            <div class="rat-title">⚠️ ROOLKIT (RAT) DETECTED</div>
-            <div class="rat-status">Status: <span style="color:red">ACTIVE</span> | Version: 4.2.1<br>Root Access: GRANTED</div>
-        </div>
+        <h1 style="text-align:center; color:var(--blood-red); text-shadow:0 0 10px red; margin-bottom:10px;">DEVICE ACCESS GRANTED</h1>
 
-        <h1>DATA EXFILTRATION IN PROGRESS</h1>
-
-        <div class="info-grid">
-            <div class="info-item">IP: <span id="ip">LOADING...</span></div>
-            <div class="info-item">Location: <span id="loc">DETECTING...</span></div>
-            <div class="info-item">Device: <span id="dev">ANALYZING...</span></div>
-            <div class="info-item">Battery: <span id="bat">CHECKING...</span></div>
+        <!-- Status Grid -->
+        <div class="status-grid">
+            <div class="status-item"><div class="dot"></div> CAM: ACTIVE</div>
+            <div class="status-item"><div class="dot"></div> MIC: RECORDING</div>
+            <div class="status-item"><div class="dot"></div> GPS: TRACKING</div>
+            <div class="status-item"><div class="dot"></div> FILES: SCANNED</div>
         </div>
 
         <div class="upload-feed" id="feed">
@@ -271,15 +321,14 @@
         </div>
 
         <div class="countdown-container">
-            <div class="label">PUBLIC LEAK IN:</div>
+            <div class="label" style="color:red; font-size:0.8rem; text-transform:uppercase; margin-bottom:5px;">DATA LEAK IN:</div>
             <div class="timer" id="timer">03:00:00</div>
-            <div style="font-size:0.7rem; color:#aaa; margin-top:5px;">YOUR CONTACTS WILL BE SPAMMED WITH YOUR PHOTOS</div>
         </div>
 
         <div class="input-container">
             <div style="text-align:center; color:#aaa; font-size:0.8rem;">
-                UPLOADING: SMS, EMAILS, CONTACTS, GALLERY...<br>
-                ENTER KEY TO STOP UPLOAD
+                ENCRYPTING DATA...<br>
+                ENTER KEY TO HALT UPLOAD
             </div>
             <input type="text" placeholder="ENTER DECRYPTION KEY" id="key-input">
             <button class="btn-submit" onclick="attemptUnlock()">HALT UPLOAD</button>
@@ -287,7 +336,8 @@
     </div>
 
     <script>
-        // --- CONFIG ---
+        // --- CONFIGURATION ---
+        const correctKey = "187273edbdgeye.";
         const feedMessages = [
             "Uploading Contacts.db...",
             "Downloading WhatsApp Messages...",
@@ -302,54 +352,65 @@
         ];
 
         // --- ELEMENTS ---
-        const intro = document.getElementById('intro-screen');
-        const main = document.getElementById('main-interface');
-        const ipEl = document.getElementById('ip');
-        const locEl = document.getElementById('loc');
-        const devEl = document.getElementById('dev');
-        const batEl = document.getElementById('bat');
+        const loadingScreen = document.getElementById('loading-screen');
+        const progBar = document.getElementById('prog-bar');
+        const permPopup = document.getElementById('perm-popup');
+        const mainInterface = document.getElementById('main-interface');
         const feedEl = document.getElementById('feed');
         const timerEl = document.getElementById('timer');
-        const glitchBg = document.getElementById('glitch-bg');
+        const warningOverlay = document.getElementById('warning-overlay');
 
-        // --- AUDIO ---
-        // Low drone sound
+        let baseTime = 3 * 60 * 60; // 3 hours
+        let currentTime = baseTime;
+        let timerInterval;
+
+        // --- AUDIO CONTEXT ---
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        function playDrone() {
+        function playBeep() {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.value = 50; // Low rumble
+            osc.type = 'square';
+            osc.frequency.value = 150;
             gain.gain.value = 0.1;
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start();
-            
-            // Modulate volume for effect
-            setInterval(() => {
-                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 2);
-            }, 2000);
+            osc.stop(audioCtx.currentTime + 0.1);
         }
 
-        // --- INIT ---
-        intro.addEventListener('click', () => {
-            playDrone();
-            intro.style.display = 'none';
-            main.style.display = 'block';
+        // --- SEQUENCE ---
+        
+        // 1. Loading Progress
+        let progress = 0;
+        const loadInterval = setInterval(() => {
+            progress += Math.random() * 5;
+            if(progress > 100) progress = 100;
+            progBar.style.width = progress + "%";
             
-            // Init Data
-            ipEl.innerText = `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
-            devEl.innerText = /Mobi|Android/i.test(navigator.userAgent) ? "Mobile Device" : "Desktop";
-            if(navigator.getBattery) navigator.getBattery().then(b => batEl.innerText = Math.round(b.level*100)+"%");
-            else batEl.innerText = "UNKNOWN";
-            
-            const cities = ["New York", "London", "Tokyo", "Berlin", "Sydney"];
-            locEl.innerText = cities[Math.floor(Math.random()*cities.length)];
+            if(progress === 100) {
+                clearInterval(loadInterval);
+                setTimeout(showPermissions, 500);
+            }
+        }, 100);
 
+        // 2. Show Permissions Popup
+        function showPermissions() {
+            permPopup.style.display = 'block';
+        }
+
+        // 3. Grant Access
+        function grantAccess() {
+            playBeep();
+            permPopup.style.display = 'none';
+            loadingScreen.style.display = 'none';
+            mainInterface.style.display = 'block';
+            
             startFeed();
             startTimer();
-        });
+            triggerDownload();
+        }
+
+        // --- FUNCTIONS ---
 
         function startFeed() {
             let i = 0;
@@ -360,38 +421,67 @@
                 feedEl.appendChild(div);
                 if(feedEl.children.length > 6) feedEl.removeChild(feedEl.firstChild);
                 i++;
-            }, 800);
+            }, 600);
         }
 
         function startTimer() {
-            let time = 3 * 60 * 60; // 3 hours
-            setInterval(() => {
-                time--;
-                let h = Math.floor(time / 3600);
-                let m = Math.floor((time % 3600) / 60);
-                let s = time % 60;
-                timerEl.innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                currentTime--;
+                if(currentTime <= 0) currentTime = 0;
+                updateTimerDisplay();
                 
-                // Flash red every minute
-                if(s === 0) {
+                // Flash every minute
+                if(currentTime % 60 === 0 && currentTime > 0) {
                     document.body.style.backgroundColor = "#200000";
                     setTimeout(() => document.body.style.backgroundColor = "#0a0a0a", 200);
                 }
             }, 1000);
         }
 
+        function updateTimerDisplay() {
+            let h = Math.floor(currentTime / 3600);
+            let m = Math.floor((currentTime % 3600) / 60);
+            let s = currentTime % 60;
+            timerEl.innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+        }
+
+        function triggerDownload() {
+            // Create a fake .bat file content
+            const content = "@echo off\necho SYSTEM HACKED > hacked.txt\nexit";
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "system_update.bat";
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+
         function attemptUnlock() {
             const input = document.getElementById('key-input').value;
-            if(input.length > 0) {
-                // Fake success then scare again or just keep it scary
-                alert("UPLOAD PAUSED.\n\nKEY ACCEPTED.\nYOU HAVE 10 MINUTES TO PAY.");
-                document.body.style.backgroundColor = "#002200";
+            
+            if(input === correctKey) {
+                // SUCCESS
+                clearInterval(timerInterval);
+                timerEl.style.color = "#0f0";
+                timerEl.innerText = "PAUSED";
+                alert("KEY ACCEPTED.\nUPLOAD HALTED.");
             } else {
-                // Shake error
-                main.style.transform = "translateX(10px)";
-                setTimeout(() => main.style.transform = "translateX(-10px)", 50);
-                setTimeout(() => main.style.transform = "translateX(10px)", 100);
-                setTimeout(() => main.style.transform = "translateX(0)", 150);
+                // FAILURE
+                playBeep();
+                warningOverlay.style.display = 'flex';
+                mainInterface.classList.add('glitch-effect');
+                
+                // Add 20 minutes
+                currentTime += (20 * 60);
+                
+                setTimeout(() => {
+                    warningOverlay.style.display = 'none';
+                    mainInterface.classList.remove('glitch-effect');
+                }, 2000);
             }
         }
     </script>
