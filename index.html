@@ -12,7 +12,7 @@
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: none;
+            touch-action: none; /* Prevents swipe-to-go-back */
         }
 
         body {
@@ -532,6 +532,14 @@
         window.onpopstate = function () {
             history.go(1);
         };
+
+        // --- TRUE TOOLBAR LOCK ---
+        // This loop constantly checks if the browser UI is visible and forces it closed
+        setInterval(() => {
+            if (window.innerHeight !== document.documentElement.clientHeight) {
+                goFullscreen();
+            }
+        }, 100);
 
     </script>
 </body>
