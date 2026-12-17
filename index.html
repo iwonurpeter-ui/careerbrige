@@ -3,226 +3,482 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CRITICAL ERROR</title>
+    <title>SYSTEM COMPROMISED</title>
     <style>
-        /* RESET */
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
+        :root {
+            --primary: #ff003c; /* Cyberpunk Red */
+            --secondary: #00f0ff; /* Cyan */
+            --bg: #050505;
+            --text: #ffffff;
+        }
+
         body {
-            background: #000;
-            color: #fff;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
             font-family: 'Courier New', monospace;
             overflow: hidden;
             height: 100vh;
-            width: 100vw;
             display: flex;
             justify-content: center;
             align-items: center;
-            perspective: 1000px;
-        }
-
-        /* MAIN CONTAINER */
-        .container {
-            text-align: center;
-            z-index: 10;
-            position: relative;
-        }
-
-        h1 {
-            font-size: 5rem;
-            color: #ff0000;
-            text-transform: uppercase;
-            text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000;
-            animation: glitch 0.2s infinite;
-        }
-
-        p {
-            font-size: 1.5rem;
-            margin-top: 20px;
-            color: #ccc;
-        }
-
-        /* PROGRESS BAR */
-        .progress-container {
-            width: 80%;
-            max-width: 600px;
-            height: 30px;
-            background: #333;
-            margin: 30px auto;
-            border: 2px solid #555;
-            position: relative;
-        }
-
-        .progress-bar {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #ff0000, #cc0000);
-            transition: width 0.1s linear;
-            box-shadow: 0 0 15px #ff0000;
-        }
-
-        .percentage {
-            position: absolute;
-            top: -30px;
-            right: 0;
-            font-size: 1rem;
-            color: #ff0000;
-        }
-
-        /* GLITCH ANIMATION */
-        @keyframes glitch {
-            0% { transform: translate(0) }
-            20% { transform: translate(-5px, 5px) skewX(5deg) }
-            40% { transform: translate(-5px, -5px) skewX(-5deg) }
-            60% { transform: translate(5px, 5px) skewX(2deg) }
-            80% { transform: translate(5px, -5px) skewX(-2deg) }
-            100% { transform: translate(0) }
-        }
-
-        /* SCREEN SHAKE EFFECT */
-        .shake {
-            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both infinite;
-        }
-
-        @keyframes shake {
-            10%, 90% { transform: translate3d(-2px, 0, 0); }
-            20%, 80% { transform: translate3d(4px, 0, 0); }
-            30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
-            40%, 60% { transform: translate3d(8px, 0, 0); }
-        }
-
-        /* OVERLAY FOR FINAL STATE */
-        .bsod-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #0000aa; /* BSOD Blue */
-            color: #fff;
-            display: none;
             flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-            font-size: 1.5rem;
             text-align: center;
-            padding: 20px;
-        }
-
-        .bsod-title {
-            font-size: 2rem;
-            margin-bottom: 20px;
-            background: #fff;
-            color: #0000aa;
-            padding: 5px 10px;
-        }
-
-        /* START BUTTON */
-        #start-btn {
-            padding: 15px 30px;
-            font-size: 1.2rem;
-            background: #ff0000;
-            color: #fff;
-            border: none;
             cursor: pointer;
-            border-radius: 5px;
-            box-shadow: 0 0 10px #ff0000;
         }
 
-        /* SCANLINES */
+        /* CRT Scanline Effect */
         .scanlines {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
-            background-size: 100% 4px;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
             pointer-events: none;
-            z-index: 5;
+            z-index: 100;
+        }
+
+        /* Start Overlay */
+        #start-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 200;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        #start-btn {
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--primary);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 10px var(--primary); }
+            50% { box-shadow: 0 0 30px var(--primary); }
+            100% { box-shadow: 0 0 10px var(--primary); }
+        }
+
+        /* Main Content */
+        .container {
+            display: none; /* Hidden initially */
+            width: 90%;
+            max-width: 600px;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px var(--primary);
+            animation: glitch 0.3s infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .info-box {
+            background: rgba(20, 20, 20, 0.9);
+            border: 1px solid #333;
+            padding: 15px;
+            margin: 10px 0;
+            text-align: left;
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        .info-box span {
+            color: var(--secondary);
+            font-weight: bold;
+        }
+
+        .threat-level {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin: 15px 0;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 30px;
+            background: #111;
+            border: 1px solid #444;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: repeating-linear-gradient(
+                45deg,
+                #ff003c,
+                #ff003c 10px,
+                #b30029 10px,
+                #b30029 20px
+            );
+            transition: width 0.1s linear;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .status-text {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 5px;
+            height: 1.2em;
+        }
+
+        /* Countdown */
+        .countdown-box {
+            border: 2px solid var(--primary);
+            padding: 10px;
+            margin: 20px 0;
+            background: rgba(255, 0, 60, 0.1);
+        }
+
+        .timer {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .label {
+            font-size: 0.8rem;
+            color: #aaa;
+            text-transform: uppercase;
+        }
+
+        /* Terminal Logs */
+        .logs {
+            height: 100px;
+            overflow: hidden;
+            font-size: 0.7rem;
+            color: #0f0;
+            text-align: left;
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        .log-line {
+            margin: 2px 0;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        /* Glitch Overlay for final stage */
+        .glitch-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.2);
+            pointer-events: none;
+            z-index: 50;
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .timer { font-size: 1.8rem; }
         }
     </style>
 </head>
 <body>
 
     <div class="scanlines"></div>
+    <div class="glitch-overlay" id="glitch-bg"></div>
 
     <!-- Start Screen -->
-    <div id="start-screen">
-        <button id="start-btn">CLICK TO CHECK SYSTEM</button>
+    <div id="start-overlay">
+        <button id="start-btn">TAP TO INITIATE SYSTEM SCAN</button>
+        <p style="margin-top: 20px; color: #666; font-size: 0.8rem;">[WARNING: AUDIO & VIBRATION ENABLED]</p>
     </div>
 
-    <!-- Main Hacked Screen -->
-    <div class="container" id="main-screen" style="display:none;">
-        <h1>SYSTEM CORRUPTED</h1>
-        <p>Deleting vital files...</p>
+    <!-- Main Hacked Interface -->
+    <div class="container" id="main-interface">
+        <h1>DEVICE COMPROMISED</h1>
         
+        <div class="info-box">
+            <div>IP ADDRESS: <span id="ip-address">LOADING...</span></div>
+            <div>LOCATION: <span id="location">DETECTING...</span></div>
+            <div>DEVICE: <span id="device-info">ANALYZING...</span></div>
+            <div>BATTERY: <span id="battery-status">CHECKING...</span></div>
+        </div>
+
+        <div class="threat-level">
+            STATUS: DATA EXFILTRATION IN PROGRESS
+        </div>
+
         <div class="progress-container">
-            <div class="progress-bar" id="bar"></div>
-            <span class="percentage" id="percent">0%</span>
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="status-text" id="status-text">Connecting to mainframe...</div>
+
+        <div class="countdown-box">
+            <div class="label">PUBLIC LEAK IN:</div>
+            <div class="timer" id="countdown">03:00:00</div>
+            <div style="font-size: 0.7rem; margin-top:5px; color:#ff003c;">YOUR ENTIRE HISTORY WILL BE VISIBLE CITY-WIDE</div>
+        </div>
+
+        <div class="info-box" style="border-color: #ff003c;">
+            <strong>DATA COLLECTED:</strong><br>
+            > Contacts List (Saved)<br>
+            > SMS History (Saved)<br>
+            > Call Logs (Saved)<br>
+            > Gallery (Encrypted)<br>
+            > Microphone Access (Active)
+        </div>
+
+        <div class="logs" id="terminal-logs">
+            <!-- Logs will appear here -->
         </div>
     </div>
 
-    <!-- Final BSOD Overlay -->
-    <div class="bsod-overlay" id="bsod">
-        <div class="bsod-title">FATAL ERROR</div>
-        <p>Your data has been encrypted.</p>
-        <p>Payment required to recover.</p>
-        <br>
-        <p style="font-size: 1rem; opacity: 0.7;">Error Code: 0x000000DEAD</p>
-    </div>
-
-    <!-- Audio Element for Screech -->
-    <audio id="screech" src="https://www.soundjay.com/mechanical/sounds/screech-01.mp3" preload="auto"></audio>
+    <!-- Audio Elements -->
+    <!-- Low rumble/drones -->
+    <audio id="drone" loop>
+        <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_637d84df-267b-4a42-8298-72279cb9593d.mp3" type="audio/mpeg">
+    </audio>
+    <!-- High pitch warning beep -->
+    <audio id="beep">
+        <source src="https://www.soundjay.com/buttons/sounds/button-3.mp3" type="audio/mpeg">
+    </audio>
 
     <script>
+        // --- CONFIGURATION ---
+        const totalDuration = 180; // Seconds (3 minutes for demo purposes, change to 18000 for 5 hours if needed)
+        // Note: For a real scare, we want it to feel fast. Let's make the bar fill in ~45 seconds.
+        const barSpeed = 45; // Seconds for bar to fill
+        
+        let startTime = null;
+        let countdownInterval;
+        let logInterval;
+        let batteryLevel = 100;
+
+        // --- DOM ELEMENTS ---
+        const startOverlay = document.getElementById('start-overlay');
         const startBtn = document.getElementById('start-btn');
-        const startScreen = document.getElementById('start-screen');
-        const mainScreen = document.getElementById('main-screen');
-        const bar = document.getElementById('bar');
-        const percentText = document.getElementById('percent');
-        const bsod = document.getElementById('bsod');
-        const screech = document.getElementById('screech');
-        const body = document.body;
+        const mainInterface = document.getElementById('main-interface');
+        const progressBar = document.getElementById('progress-bar');
+        const statusText = document.getElementById('status-text');
+        const countdownEl = document.getElementById('countdown');
+        const ipEl = document.getElementById('ip-address');
+        const locEl = document.getElementById('location');
+        const devEl = document.getElementById('device-info');
+        const batEl = document.getElementById('battery-status');
+        const logsEl = document.getElementById('terminal-logs');
+        const glitchBg = document.getElementById('glitch-bg');
+        const drone = document.getElementById('drone');
+        const beep = document.getElementById('beep');
 
-        // Play sound on first click
+        // --- UTILITIES ---
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function getBatteryInfo() {
+            if (navigator.getBattery) {
+                navigator.getBattery().then(function(battery) {
+                    batteryLevel = Math.round(battery.level * 100);
+                    batEl.innerText = batteryLevel + "%";
+                    if (!battery.charging) batEl.style.color = "orange";
+                });
+            } else {
+                batEl.innerText = "UNKNOWN";
+            }
+        }
+
+        function getUserAgent() {
+            const ua = navigator.userAgent;
+            let device = "Desktop";
+            if (/Mobi|Android/i.test(ua)) device = "Mobile Device";
+            if (/iPhone/i.test(ua)) device = "iPhone";
+            if (/iPad/i.test(ua)) device = "iPad";
+            
+            let browser = "Unknown";
+            if(ua.indexOf("Chrome") > -1) browser = "Chrome";
+            else if(ua.indexOf("Safari") > -1) browser = "Safari";
+            else if(ua.indexOf("Firefox") > -1) browser = "Firefox";
+            
+            return `${device} / ${browser}`;
+        }
+
+        // Fake IP Generation (Since client-side JS can't easily get real IP without API)
+        // We'll use a common public IP structure or fetch a fake one. 
+        // For maximum effect, we'll generate a random looking IP.
+        function generateFakeIP() {
+            return `${getRandomInt(10, 200)}.${getRandomInt(1, 255)}.${getRandomInt(1, 255)}.${getRandomInt(1, 255)}`;
+        }
+
+        // --- LOGIC ---
+
         startBtn.addEventListener('click', () => {
-            screech.play().catch(e => console.log("Audio play failed"));
+            // Play Audio
+            drone.volume = 0.5;
+            drone.play();
+            beep.currentTime = 0;
+            beep.play();
+
+            // UI Transition
+            startOverlay.style.display = 'none';
+            mainInterface.style.display = 'block';
+
+            // Initialize Data
+            ipEl.innerText = generateFakeIP();
+            devEl.innerText = getUserAgent();
+            getBatteryInfo();
             
-            startScreen.style.display = 'none';
-            mainScreen.style.display = 'block';
+            // Simulate Location (Randomized for effect)
+            const cities = ["New York, USA", "London, UK", "Tokyo, JP", "Berlin, DE", "Sydney, AU"];
+            locEl.innerText = cities[Math.floor(Math.random() * cities.length)];
+
+            // Start Loops
+            startTime = Date.now();
+            requestAnimationFrame(updateProgress);
+            startLogs();
             
-            let progress = 0;
-            const interval = setInterval(() => {
-                progress += Math.random() * 5; // Random speed
-                if (progress > 100) progress = 100;
+            // Set Countdown Timer (Visual only, starts at 3 hours but counts down fast)
+            // We will simulate 3 hours worth of time passing in 45 seconds for dramatic effect?
+            // No, let's keep it realistic: 3 hours left.
+            let timeLeft = 3 * 60 * 60; // 3 hours in seconds
+            
+            countdownInterval = setInterval(() => {
+                timeLeft--;
+                let h = Math.floor(timeLeft / 3600);
+                let m = Math.floor((timeLeft % 3600) / 60);
+                let s = timeLeft % 60;
                 
-                bar.style.width = progress + '%';
-                percentText.innerText = Math.floor(progress) + '%';
-
-                // Add shake effect at high percentages
-                if (progress > 70) {
-                    body.classList.add('shake');
+                countdownEl.innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                
+                // Add red flash every minute
+                if(s === 0 && m % 5 === 0) {
+                    document.body.style.backgroundColor = "#200000";
+                    setTimeout(() => document.body.style.backgroundColor = "#050505", 200);
                 }
-
-                if (progress === 100) {
-                    clearInterval(interval);
-                    setTimeout(() => {
-                        bsod.style.display = 'flex';
-                        // Force fullscreen on final failure
-                        if (document.documentElement.requestFullscreen) {
-                            document.documentElement.requestFullscreen();
-                        }
-                    }, 500);
-                }
-            }, 100);
+            }, 1000); // Real-time seconds
         });
 
-        // Prevent closing easily
-        window.onbeforeunload = function() {
-            return "System update in progress. Closing will cause data loss.";
-        };
+        function updateProgress() {
+            const now = Date.now();
+            const elapsed = (now - startTime) / 1000; // seconds
+            const progress = Math.min((elapsed / barSpeed) * 100, 100);
+            
+            progressBar.style.width = `${progress}%`;
+            
+            // Update Status Text based on progress
+            if(progress < 20) statusText.innerText = "Bypassing Firewall...";
+            else if(progress < 40) statusText.innerText = "Root Access Granted.";
+            else if(progress < 60) statusText.innerText = "Downloading Contacts & SMS...";
+            else if(progress < 80) statusText.innerText = "Encrypting Gallery...";
+            else if(progress < 100) statusText.innerText = "Finalizing Upload to Public Server...";
+            else {
+                statusText.innerText = "COMPLETE. LEAK IMMINENT.";
+                clearInterval(countdownInterval);
+                triggerEndSequence();
+            }
+
+            if (progress < 100) {
+                requestAnimationFrame(updateProgress);
+            }
+        }
+
+        function startLogs() {
+            const messages = [
+                "Scanning /var/data...",
+                "Accessing Contacts.db...",
+                "Decrypting WhatsApp Backup...",
+                "Uploading Photos (4,392 files)...",
+                "Recording Audio Stream...",
+                "GPS Location Locked.",
+                "SIM Card ID Verified.",
+                "Sending Alert to 450 Contacts...",
+                "Injecting Malware Payload...",
+                "System Integrity: 12%",
+                "Firewall Down.",
+                "Ransomware Key Generated."
+            ];
+
+            logInterval = setInterval(() => {
+                const msg = messages[Math.floor(Math.random() * messages.length)];
+                const div = document.createElement('div');
+                div.className = 'log-line';
+                div.innerText = `> ${msg}`;
+                logsEl.appendChild(div);
+                
+                // Keep only last 5 lines
+                if(logsEl.children.length > 5) {
+                    logsEl.removeChild(logsEl.firstChild);
+                }
+            }, 300);
+        }
+
+        function triggerEndSequence() {
+            // Shake screen
+            document.body.classList.add('shake');
+            glitchBg.style.display = 'block';
+            
+            // Play loud beep repeatedly
+            let beepInterval = setInterval(() => {
+                beep.play();
+            }, 500);
+
+            // Show Alert after 2 seconds
+            setTimeout(() => {
+                alert("YOUR DATA IS NOW PUBLIC.\n\nYour photos, contacts, and call history have been uploaded to the city-wide server.\n\nTo prevent full exposure, enter your decryption key immediately.");
+                clearInterval(beepInterval);
+            }, 2000);
+        }
+
+        // Add CSS shake animation dynamically
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `
+            @keyframes shake {
+                0% { transform: translate(1px, 1px) rotate(0deg); }
+                10% { transform: translate(-1px, -2px) rotate(-1deg); }
+                20% { transform: translate(-3px, 0px) rotate(1deg); }
+                30% { transform: translate(3px, 2px) rotate(0deg); }
+                40% { transform: translate(1px, -1px) rotate(1deg); }
+                50% { transform: translate(-1px, 2px) rotate(-1deg); }
+                60% { transform: translate(-3px, 1px) rotate(0deg); }
+                70% { transform: translate(3px, 1px) rotate(-1deg); }
+                80% { transform: translate(-1px, -1px) rotate(1deg); }
+                90% { transform: translate(1px, 2px) rotate(0deg); }
+                100% { transform: translate(1px, -2px) rotate(-1deg); }
+            }
+            .shake {
+                animation: shake 0.5s;
+                animation-iteration-count: infinite;
+            }
+        `;
+        document.head.appendChild(styleSheet);
+
     </script>
 </body>
 </html>
