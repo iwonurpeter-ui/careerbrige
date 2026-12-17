@@ -3,390 +3,226 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>System Update</title>
-    <!-- Leaflet CSS for Maps -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    
+    <title>CRITICAL ERROR</title>
     <style>
-        /* RESET & BASE */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
+        /* RESET */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
         body {
-            background-color: #f0f0f0;
-            color: #333;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+            color: #fff;
+            font-family: 'Courier New', monospace;
             overflow: hidden;
             height: 100vh;
             width: 100vw;
-            position: fixed;
             display: flex;
             justify-content: center;
             align-items: center;
+            perspective: 1000px;
         }
 
-        /* MAIN CARD */
-        .card {
-            background: #fff;
-            width: 90%;
-            max-width: 400px;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        /* MAIN CONTAINER */
+        .container {
             text-align: center;
+            z-index: 10;
+            position: relative;
         }
 
         h1 {
-            font-size: 1.5rem;
-            margin-bottom: 10px;
-            color: #000;
+            font-size: 5rem;
+            color: #ff0000;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000;
+            animation: glitch 0.2s infinite;
         }
 
         p {
-            font-size: 0.9rem;
-            color: #666;
-            margin-bottom: 20px;
+            font-size: 1.5rem;
+            margin-top: 20px;
+            color: #ccc;
         }
 
-        /* BUTTONS */
-        .btn {
-            background: #007bff;
-            color: #fff;
-            border: none;
-            padding: 12px 24px;
-            font-size: 1rem;
-            border-radius: 4px;
-            cursor: pointer;
-            width: 100%;
-            margin-bottom: 10px;
-            transition: background 0.2s;
-        }
-
-        .btn:hover {
-            background: #0056b3;
-        }
-
-        .btn-secondary {
-            background: #e0e0e0;
-            color: #333;
-        }
-
-        .btn-secondary:hover {
-            background: #ccc;
-        }
-
-        /* MAP CONTAINER */
-        #map {
-            height: 200px;
-            width: 100%;
-            border-radius: 4px;
-            margin-bottom: 15px;
-            border: 1px solid #ddd;
-        }
-
-        /* STATUS BAR */
-        .status-bar {
-            background: #f8f9fa;
-            padding: 10px;
-            border-radius: 4px;
-            margin-top: 15px;
-            font-size: 0.8rem;
-            text-align: left;
-        }
-
-        .status-item {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 5px;
-        }
-
-        .status-ok { color: #28a745; }
-        .status-warn { color: #ffc107; }
-        .status-danger { color: #dc3545; }
-
-        /* CUSTOM ALERT BOX */
-        .custom-alert {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.8);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            visibility: hidden;
-            opacity: 0;
-            transition: opacity 0.2s;
-        }
-
-        .custom-alert.active {
-            visibility: visible;
-            opacity: 1;
-        }
-
-        .alert-box {
-            background: #fff;
-            padding: 20px;
-            border-radius: 8px;
+        /* PROGRESS BAR */
+        .progress-container {
             width: 80%;
-            max-width: 300px;
-            text-align: center;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            max-width: 600px;
+            height: 30px;
+            background: #333;
+            margin: 30px auto;
+            border: 2px solid #555;
+            position: relative;
         }
 
-        .alert-title {
-            font-size: 1.2rem;
-            font-weight: bold;
-            margin-bottom: 10px;
-            color: #d9534f;
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff0000, #cc0000);
+            transition: width 0.1s linear;
+            box-shadow: 0 0 15px #ff0000;
         }
 
-        .alert-message {
-            font-size: 0.9rem;
-            margin-bottom: 20px;
-            color: #333;
-        }
-
-        .alert-btn {
-            background: #d9534f;
-            color: #fff;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 4px;
-            cursor: pointer;
+        .percentage {
+            position: absolute;
+            top: -30px;
+            right: 0;
             font-size: 1rem;
+            color: #ff0000;
         }
 
-        /* LOADING OVERLAY */
-        #loader {
+        /* GLITCH ANIMATION */
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-5px, 5px) skewX(5deg) }
+            40% { transform: translate(-5px, -5px) skewX(-5deg) }
+            60% { transform: translate(5px, 5px) skewX(2deg) }
+            80% { transform: translate(5px, -5px) skewX(-2deg) }
+            100% { transform: translate(0) }
+        }
+
+        /* SCREEN SHAKE EFFECT */
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both infinite;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+            40%, 60% { transform: translate3d(8px, 0, 0); }
+        }
+
+        /* OVERLAY FOR FINAL STATE */
+        .bsod-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: #fff;
-            z-index: 2000;
-            display: flex;
+            background: #0000aa; /* BSOD Blue */
+            color: #fff;
+            display: none;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            flex-direction: column;
+            z-index: 100;
+            font-size: 1.5rem;
+            text-align: center;
+            padding: 20px;
         }
 
-        .spinner {
-            width: 40px;
-            height: 40px;
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #007bff;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
+        .bsod-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            background: #fff;
+            color: #0000aa;
+            padding: 5px 10px;
         }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        /* START BUTTON */
+        #start-btn {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            background: #ff0000;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            box-shadow: 0 0 10px #ff0000;
         }
 
+        /* SCANLINES */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 5;
+        }
     </style>
 </head>
-<body oncontextmenu="return false;">
+<body>
 
-    <!-- Loading Screen -->
-    <div id="loader">
-        <div class="spinner"></div>
-        <p style="margin-top:10px; color:#666;">Initializing System...</p>
+    <div class="scanlines"></div>
+
+    <!-- Start Screen -->
+    <div id="start-screen">
+        <button id="start-btn">CLICK TO CHECK SYSTEM</button>
     </div>
 
-    <!-- Main Content -->
-    <div class="card">
-        <h1>System Update Required</h1>
-        <p>Your device needs a security patch to continue browsing.</p>
+    <!-- Main Hacked Screen -->
+    <div class="container" id="main-screen" style="display:none;">
+        <h1>SYSTEM CORRUPTED</h1>
+        <p>Deleting vital files...</p>
         
-        <!-- Map Container -->
-        <div id="map"></div>
-        
-        <!-- Action Buttons -->
-        <button class="btn" onclick="startUpdate()">Update Now</button>
-        <button class="btn btn-secondary" onclick="showAlert('Location', 'Your precise location has been recorded.')">Check Location</button>
-        <button class="btn btn-secondary" onclick="showAlert('Rootkit Scan', 'Scanning for hidden processes...')">Scan Rootkits</button>
-
-        <!-- Status Bar -->
-        <div class="status-bar">
-            <div class="status-item">
-                <span>Status:</span>
-                <span class="status-ok" id="status-text">Ready</span>
-            </div>
-            <div class="status-item">
-                <span>Battery:</span>
-                <span class="status-warn" id="battery-status">--%</span>
-            </div>
-            <div class="status-item">
-                <span>IP Address:</span>
-                <span class="status-danger" id="ip-address">Detecting...</span>
-            </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="bar"></div>
+            <span class="percentage" id="percent">0%</span>
         </div>
     </div>
 
-    <!-- Custom Alert Box -->
-    <div class="custom-alert" id="alert-modal">
-        <div class="alert-box">
-            <div class="alert-title" id="alert-title">Warning</div>
-            <div class="alert-message" id="alert-message">Are you sure?</div>
-            <button class="alert-btn" onclick="closeAlert()">OK</button>
-        </div>
+    <!-- Final BSOD Overlay -->
+    <div class="bsod-overlay" id="bsod">
+        <div class="bsod-title">FATAL ERROR</div>
+        <p>Your data has been encrypted.</p>
+        <p>Payment required to recover.</p>
+        <br>
+        <p style="font-size: 1rem; opacity: 0.7;">Error Code: 0x000000DEAD</p>
     </div>
 
-    <!-- Leaflet JS for Maps -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Audio Element for Screech -->
+    <audio id="screech" src="https://www.soundjay.com/mechanical/sounds/screech-01.mp3" preload="auto"></audio>
 
     <script>
-        // --- SIMULATED DATA GENERATION ---
-        const generateUUID = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-            var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
-            return v.toString(16);
+        const startBtn = document.getElementById('start-btn');
+        const startScreen = document.getElementById('start-screen');
+        const mainScreen = document.getElementById('main-screen');
+        const bar = document.getElementById('bar');
+        const percentText = document.getElementById('percent');
+        const bsod = document.getElementById('bsod');
+        const screech = document.getElementById('screech');
+        const body = document.body;
+
+        // Play sound on first click
+        startBtn.addEventListener('click', () => {
+            screech.play().catch(e => console.log("Audio play failed"));
+            
+            startScreen.style.display = 'none';
+            mainScreen.style.display = 'block';
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 5; // Random speed
+                if (progress > 100) progress = 100;
+                
+                bar.style.width = progress + '%';
+                percentText.innerText = Math.floor(progress) + '%';
+
+                // Add shake effect at high percentages
+                if (progress > 70) {
+                    body.classList.add('shake');
+                }
+
+                if (progress === 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        bsod.style.display = 'flex';
+                        // Force fullscreen on final failure
+                        if (document.documentElement.requestFullscreen) {
+                            document.documentElement.requestFullscreen();
+                        }
+                    }, 500);
+                }
+            }, 100);
         });
 
-        // --- BATTERY API ---
-        function updateBattery() {
-            if ('getBattery' in navigator) {
-                navigator.getBattery().then(function(battery) {
-                    const updateBatteryUI = function() {
-                        const level = Math.round(battery.level * 100);
-                        document.getElementById('battery-status').innerText = level + "%";
-                        
-                        if(level < 20) {
-                            document.getElementById('battery-status').className = "status-danger";
-                        } else {
-                            document.getElementById('battery-status').className = "status-ok";
-                        }
-                    };
-                    
-                    updateBatteryUI();
-                    battery.addEventListener('levelchange', updateBatteryUI);
-                }).catch(err => {
-                    document.getElementById('battery-status').innerText = "N/A";
-                });
-            } else {
-                document.getElementById('battery-status').innerText = "Unknown";
-            }
-        }
-
-        // --- GEOLOCATION API ---
-        let map;
-        let marker;
-
-        function initMap(lat, lon) {
-            if (!map) {
-                map = L.map('map').setView([lat, lon], 13);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; OpenStreetMap contributors'
-                }).addTo(map);
-                
-                marker = L.marker([lat, lon]).addTo(map);
-                marker.bindPopup("You are here.").openPopup();
-            } else {
-                map.setView([lat, lon], 13);
-                marker.setLatLng([lat, lon]);
-            }
-        }
-
-        function updateLocation() {
-            if ("geolocation" in navigator) {
-                navigator.geolocation.getCurrentPosition(function(position) {
-                    initMap(position.coords.latitude, position.coords.longitude);
-                    document.getElementById('status-text').innerText = "Location Locked";
-                    document.getElementById('status-text').className = "status-ok";
-                }, function(error) {
-                    console.error("Geolocation error:", error);
-                    document.getElementById('status-text').innerText = "Location Denied";
-                    document.getElementById('status-text').className = "status-warn";
-                }, {
-                    enableHighAccuracy: true,
-                    timeout: 5000,
-                    maximumAge: 0
-                });
-            } else {
-                document.getElementById('status-text').innerText = "No GPS";
-            }
-        }
-
-        // --- FAKE IP DETECTION ---
-        function updateIP() {
-            // Since JS can't get public IP easily without external API, we'll simulate it
-            const ip = `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
-            document.getElementById('ip-address').innerText = ip;
-        }
-
-        // --- ALERT SYSTEM ---
-        function showAlert(title, message) {
-            document.getElementById('alert-title').innerText = title;
-            document.getElementById('alert-message').innerText = message;
-            document.getElementById('alert-modal').classList.add('active');
-        }
-
-        function closeAlert() {
-            document.getElementById('alert-modal').classList.remove('active');
-        }
-
-        // --- FULLSCREEN & LOCK MECHANICS ---
-        function goFullscreen() {
-            const elem = document.documentElement;
-            if (elem.requestFullscreen) {
-                elem.requestFullscreen().catch(err => {});
-            } else if (elem.webkitRequestFullscreen) { /* Safari */
-                elem.webkitRequestFullscreen();
-            } else if (elem.msRequestFullscreen) { /* IE11 */
-                elem.msRequestFullscreen();
-            }
-        }
-
-        // Keep fullscreen on interaction
-        document.addEventListener('click', goFullscreen);
-        document.addEventListener('touchstart', goFullscreen);
-
-        // Prevent Back Button from exiting easily (trick)
-        history.pushState(null, null, location.href);
-        window.onpopstate = function () {
-            history.go(1);
+        // Prevent closing easily
+        window.onbeforeunload = function() {
+            return "System update in progress. Closing will cause data loss.";
         };
-
-        // --- TRUE TOOLBAR LOCK ---
-        // This loop constantly checks if the browser UI is visible and forces it closed
-        setInterval(() => {
-            if (window.innerHeight !== document.documentElement.clientHeight) {
-                goFullscreen();
-            }
-        }, 100);
-
-        // --- START UPDATE SIMULATION ---
-        function startUpdate() {
-            document.getElementById('status-text').innerText = "Updating...";
-            document.getElementById('status-text').className = "status-warn";
-            
-            setTimeout(() => {
-                showAlert('Update Complete', 'Your system is now secure.');
-                document.getElementById('status-text').innerText = "Updated";
-                document.getElementById('status-text').className = "status-ok";
-            }, 2000);
-        }
-
-        // --- INITIALIZATION ---
-        window.onload = function() {
-            setTimeout(() => {
-                document.getElementById('loader').style.display = 'none';
-                goFullscreen();
-                updateBattery();
-                updateLocation();
-                updateIP();
-            }, 1500);
-        };
-
     </script>
 </body>
 </html>
